@@ -1,9 +1,10 @@
+import { t } from '../i18n'
 import { useEffect } from 'react'
 
 const APP_NAME = 'Book Exchange'
 
 export const usePageTitle = (title?: string) => {
   useEffect(() => {
-    document.title = title ? `${title} | ${APP_NAME}` : APP_NAME
+    document.title = title ? `${t(title)} | ${t(APP_NAME)}` : t(APP_NAME)
   }, [title])
 }

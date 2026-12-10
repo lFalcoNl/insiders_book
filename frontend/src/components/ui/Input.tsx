@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { forwardRef, useState, type InputHTMLAttributes } from 'react'
 import { FieldMessage } from './FieldMessage'
@@ -65,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <StateMark state={state} />
             {isPassword && (
               <IconButton
-                label={isRevealed ? 'Hide password' : 'Show password'}
+                label={isRevealed ? t('Hide password') : t('Show password')}
                 size="sm"
                 aria-pressed={isRevealed}
                 onMouseDown={(event) => event.preventDefault()}

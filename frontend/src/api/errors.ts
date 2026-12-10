@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import axios from 'axios'
 
 type ApiErrorBody = {
@@ -8,12 +9,12 @@ type ApiErrorBody = {
 
 export const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
-    return (
+    return t(
       error.response?.data?.message ??
-      'Cannot reach the server. It may be starting up, try again in a moment.'
+        'Cannot reach the server. It may be starting up, try again in a moment.',
     )
   }
-  return 'Something went wrong'
+  return t('Something went wrong')
 }
 
 export const isRetryableError = (error: unknown): boolean =>

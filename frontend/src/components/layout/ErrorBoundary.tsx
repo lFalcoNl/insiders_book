@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertIcon } from '../ui/Icons'
 import { Button } from '../ui/Button'
@@ -31,9 +32,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-danger/10 text-danger">
           <AlertIcon className="size-7!" />
         </span>
-        <h1 className="text-title-2 font-bold tracking-tight">Something went wrong</h1>
-        <p className="mt-1 mb-6 text-subhead text-muted">Reload the page to try again</p>
-        <Button onClick={() => window.location.reload()}>Reload page</Button>
+        <h1 className="text-title-2 font-bold tracking-tight">{t('Something went wrong')}</h1>
+        <p className="mt-1 mb-6 text-subhead text-muted">{t('Reload the page to try again')}</p>
+        <Button onClick={() => window.location.reload()}>{t('Reload page')}</Button>
       </main>
     )
   }

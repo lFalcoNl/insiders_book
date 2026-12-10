@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getMyBooks } from '../api/books'
@@ -32,16 +33,18 @@ export const MyBooksPage = () => {
     <section>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">My books</h1>
-          <p className="text-subhead text-muted">Books you are ready to exchange</p>
+          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">
+            {t('My books')}
+          </h1>
+          <p className="text-subhead text-muted">{t('Books you are ready to exchange')}</p>
         </div>
-        {books?.length !== 0 && <Button onClick={() => setIsAdding(true)}>Add book</Button>}
+        {books?.length !== 0 && <Button onClick={() => setIsAdding(true)}>{t('Add book')}</Button>}
       </div>
 
       {showSkeleton && <BookGridSkeleton />}
       {isError && (
         <ErrorState
-          title="Could not load your books"
+          title={t('Could not load your books')}
           error={error}
           onRetry={() => refetch()}
           isRetrying={isRefetching}
@@ -56,11 +59,11 @@ export const MyBooksPage = () => {
           <div className="[&_.owl]:w-28">
             <Owl mode="idle" progress={0} />
           </div>
-          <p className="mt-2 text-title font-semibold">You have no books yet</p>
+          <p className="mt-2 text-title font-semibold">{t('You have no books yet')}</p>
           <p className="mt-1 mb-6 text-subhead text-muted">
-            Add your first book so others can request an exchange
+            {t('Add your first book so others can request an exchange')}
           </p>
-          <Button onClick={() => setIsAdding(true)}>Add book</Button>
+          <Button onClick={() => setIsAdding(true)}>{t('Add book')}</Button>
         </div>
       )}
 
@@ -80,7 +83,7 @@ export const MyBooksPage = () => {
                       onClick={() => setBookToEdit(book)}
                       className="flex-1"
                     >
-                      Edit
+                      {t('Edit')}
                     </Button>
                     <Button
                       variant="danger-soft"
@@ -88,7 +91,7 @@ export const MyBooksPage = () => {
                       onClick={() => setBookToDelete(book)}
                       className="flex-1"
                     >
-                      Delete
+                      {t('Delete')}
                     </Button>
                   </div>
                 </div>

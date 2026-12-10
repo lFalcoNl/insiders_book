@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { getErrorMessage } from '../../api/errors'
 import { Button } from './Button'
 import { AlertIcon } from './Icons'
@@ -21,7 +22,7 @@ export const ErrorState = ({ title, error, onRetry, isRetrying = false }: ErrorS
     <p className="text-title font-semibold">{title}</p>
     <p className="mt-1 mb-6 max-w-sm text-subhead text-muted">{getErrorMessage(error)}</p>
     <Button variant="secondary" loading={isRetrying} onClick={onRetry}>
-      Try again
+      {t('Try again')}
     </Button>
   </div>
 )

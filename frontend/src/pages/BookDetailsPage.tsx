@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -34,7 +35,7 @@ export const BookDetailsPage = () => {
   return (
     <section>
       <TextLink to="/books" className="mb-6 text-subhead">
-        Back to books
+        {t('Back to books')}
       </TextLink>
 
       {isPending && (
@@ -51,7 +52,7 @@ export const BookDetailsPage = () => {
       )}
       {isError && (
         <ErrorState
-          title="Could not load this book"
+          title={t('Could not load this book')}
           error={error}
           onRetry={() => refetch()}
           isRetrying={isRefetching}
@@ -75,11 +76,11 @@ export const BookDetailsPage = () => {
             <p className="mt-1 text-title text-muted">{book.author}</p>
             <dl className="mt-6 space-y-3 text-subhead">
               <div>
-                <dt className="text-footnote text-muted">Owner</dt>
+                <dt className="text-footnote text-muted">{t('Owner')}</dt>
                 <dd className="font-medium">{book.owner.name}</dd>
               </div>
               <div>
-                <dt className="text-footnote text-muted">Added</dt>
+                <dt className="text-footnote text-muted">{t('Added')}</dt>
                 <dd className="font-medium">{formatDate(book.createdAt)}</dd>
               </div>
             </dl>
@@ -89,7 +90,7 @@ export const BookDetailsPage = () => {
             {isAdmin && (
               <div className="mt-4">
                 <Button variant="danger-soft" onClick={() => setIsDeleting(true)}>
-                  Delete book
+                  {t('Delete book')}
                 </Button>
               </div>
             )}

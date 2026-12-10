@@ -1,9 +1,14 @@
+import { t } from '../../i18n'
 const Bar = ({ className }: { className: string }) => (
   <div className={`rounded-full bg-fill ${className}`} />
 )
 
 export const ProfileSkeleton = () => (
-  <section aria-busy="true" aria-label="Loading your profile" className="animate-pulse space-y-10">
+  <section
+    aria-busy="true"
+    aria-label={t('Loading your profile')}
+    className="animate-pulse space-y-10"
+  >
     <div className="flex items-center gap-4">
       <div className="size-16 rounded-full bg-fill" />
       <div className="space-y-2">
@@ -33,7 +38,7 @@ export const ProfileSkeleton = () => (
 export const UserListSkeleton = () => (
   <ul
     aria-busy="true"
-    aria-label="Loading users"
+    aria-label={t('Loading users')}
     className="animate-pulse divide-y divide-separator overflow-hidden rounded-md bg-surface"
   >
     {Array.from({ length: 5 }, (_, index) => (

@@ -1,3 +1,5 @@
+import { LanguageToggle } from '../ui/LanguageToggle'
+import { t } from '../../i18n'
 import { motion } from 'motion/react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { liquidSpring } from '../../lib/motion'
@@ -44,26 +46,31 @@ export const Navbar = () => {
   return (
     <header className="glass mx-auto flex max-w-5xl items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4 sm:gap-4 sm:pl-5">
       <Logo />
-      <nav aria-label="Main" className="hidden items-center sm:flex">
-        <NavItem to="/books" label="Books" />
-        {user && <NavItem to="/me/books" label="My books" />}
-        {user?.role === 'ADMIN' && <NavItem to="/admin" label="Admin" />}
+      <nav aria-label={t('Main')} className="hidden items-center sm:flex">
+        <NavItem to="/books" label={t('Books')} />
+        {user && <NavItem to="/me/books" label={t('My books')} />}
+        {user?.role === 'ADMIN' && <NavItem to="/admin" label={t('Admin')} />}
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <LanguageToggle />
         <ThemeToggle />
         {user ? (
           <>
-            <NavLink to="/profile" aria-label="Profile" className="hidden rounded-full sm:block">
+            <NavLink
+              to="/profile"
+              aria-label={t('Profile')}
+              className="hidden rounded-full sm:block"
+            >
               <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-control-md" />
             </NavLink>
             <span className="hidden sm:block">
               <Button variant="ghost" onClick={handleLogout}>
-                Log out
+                {t('Log out')}
               </Button>
             </span>
             <span className="sm:hidden">
               <IconButton
-                label="Log out"
+                label={t('Log out')}
                 variant="secondary"
                 icon={<SignOutIcon className="size-5" />}
                 onClick={handleLogout}
@@ -74,11 +81,11 @@ export const Navbar = () => {
           <>
             <span className="hidden sm:block">
               <LinkButton to="/login" variant="secondary">
-                Log in
+                {t('Log in')}
               </LinkButton>
             </span>
             <LinkButton to="/register" className="max-sm:px-4">
-              Sign up
+              {t('Sign up')}
             </LinkButton>
           </>
         )}

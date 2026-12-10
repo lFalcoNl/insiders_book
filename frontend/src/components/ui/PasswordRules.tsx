@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { PASSWORD_RULES } from '../../lib/validation'
 
@@ -61,19 +62,19 @@ export const PasswordRules = ({ value, visible }: PasswordRulesProps) => {
               />
             ))}
           </div>
-          <ul aria-label="Password requirements" className="flex flex-col gap-1 pt-2.5 pb-0.5">
+          <ul aria-label={t('Password requirements')} className="flex flex-col gap-1 pt-2.5 pb-0.5">
             {PASSWORD_RULES.map((rule) => {
               const done = rule.test(value)
               return (
                 <li
                   key={rule.id}
-                  aria-label={`${rule.label}: ${done ? 'done' : 'not yet'}`}
+                  aria-label={`${t(rule.label)}: ${done ? t('done') : t('not yet')}`}
                   className={`flex items-center gap-2 text-footnote leading-[18px] transition-colors ${
                     done ? 'text-label' : 'text-muted'
                   }`}
                 >
                   <RuleMark done={done} />
-                  {rule.label}
+                  {t(rule.label)}
                 </li>
               )
             })}

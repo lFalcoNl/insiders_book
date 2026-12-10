@@ -1,3 +1,4 @@
+import { LanguageToggle } from '../ui/LanguageToggle'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Owl from '../mascot/Owl'
 import ThemeToggle from '../ui/ThemeToggle'
@@ -44,7 +45,8 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-2 px-4 pt-20 pb-12 font-sans">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <div

@@ -1,3 +1,4 @@
+import { LocaleRoot } from './i18n/LocaleRoot'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { isRetryableError } from './api/errors'
@@ -31,31 +32,33 @@ const queryClient = new QueryClient({
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/books" replace />} />
-          <Route element={<GuestRoute />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-          </Route>
-          <Route element={<AppLayout />}>
-            <Route path="/books" element={<BooksPage />} />
-            <Route path="/books/:id" element={<BookDetailsPage />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="/me/books" element={<MyBooksPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
+      <LocaleRoot>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Navigate to="/books" replace />} />
+            <Route element={<GuestRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
             </Route>
-            <Route element={<ProtectedRoute role="ADMIN" />}>
-              <Route path="/admin" element={<AdminPage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/books" element={<BooksPage />} />
+              <Route path="/books/:id" element={<BookDetailsPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/me/books" element={<MyBooksPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+              <Route element={<ProtectedRoute role="ADMIN" />}>
+                <Route path="/admin" element={<AdminPage />} />
+              </Route>
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-        <Toaster />
-      </BrowserRouter>
+          </Routes>
+          <Toaster />
+        </BrowserRouter>
+      </LocaleRoot>
     </QueryClientProvider>
   </ErrorBoundary>
 )

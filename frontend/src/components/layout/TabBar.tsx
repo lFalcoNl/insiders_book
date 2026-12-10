@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { motion } from 'motion/react'
 import type { ComponentType, SVGProps } from 'react'
 import { NavLink } from 'react-router-dom'
@@ -27,7 +28,7 @@ export const TabBar = () => {
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('Main')}
       className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden"
     >
       <ul className="glass mx-auto flex max-w-md items-stretch gap-1 rounded-xl p-1.5">
@@ -52,7 +53,7 @@ export const TabBar = () => {
                     />
                   )}
                   <TabIcon className="relative size-6" />
-                  <span className="relative">{label}</span>
+                  <span className="relative">{t(label)}</span>
                 </>
               )}
             </NavLink>

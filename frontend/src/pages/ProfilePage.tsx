@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -80,10 +81,10 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
       {mutation.isError && !isConflictError(mutation.error) && (
         <Alert message={getErrorMessage(mutation.error)} />
       )}
-      <Input label="Name" error={errors.name?.message} {...register('name')} />
-      <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
+      <Input label={t('Name')} error={errors.name?.message} {...register('name')} />
+      <Input label={t('Email')} type="email" error={errors.email?.message} {...register('email')} />
       <ImageSourceField
-        label="Avatar (optional)"
+        label={t('Avatar (optional)')}
         urlRegistration={register('avatarUrl')}
         urlError={errors.avatarUrl}
         onSourceChange={setSource}
@@ -95,7 +96,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
         disabled={!isDirty && !(source === 'file' && file)}
         className="mt-2"
       >
-        Save changes
+        {t('Save changes')}
       </Button>
     </form>
   )
@@ -116,7 +117,7 @@ export const ProfilePage = () => {
   if (isError) {
     return (
       <ErrorState
-        title="Could not load your profile"
+        title={t('Could not load your profile')}
         error={error}
         onRetry={() => refetch()}
         isRetrying={isRefetching}
@@ -137,24 +138,26 @@ export const ProfilePage = () => {
       </div>
 
       <div className="grid max-w-md grid-cols-2 gap-4">
-        <Stat label="Books" value={booksCount} />
-        <Stat label="Requests" value={incomingRequests.length} />
+        <Stat label={t('Books')} value={booksCount} />
+        <Stat label={t('Requests')} value={incomingRequests.length} />
       </div>
 
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="mb-4 text-title font-bold tracking-tight">Edit profile</h2>
+          <h2 className="mb-4 text-title font-bold tracking-tight">{t('Edit profile')}</h2>
           <ProfileEditor key={user.id} profile={profile} />
         </div>
 
         <div>
-          <h2 className="mb-4 text-title font-bold tracking-tight">Incoming exchange requests</h2>
+          <h2 className="mb-4 text-title font-bold tracking-tight">
+            {t('Incoming exchange requests')}
+          </h2>
           {incomingRequests.length === 0 ? (
             <p
               data-glass-content
               className="rounded-md bg-surface px-4 py-8 text-center text-subhead text-muted"
             >
-              Nobody has requested your books yet
+              {t('Nobody has requested your books yet')}
             </p>
           ) : (
             <ul
@@ -164,8 +167,10 @@ export const ProfilePage = () => {
               {incomingRequests.map((request) => (
                 <li key={request.id} className="px-4 py-3 text-subhead">
                   <p>
-                    <span className="font-semibold">{request.requester.name}</span> wants{' '}
-                    <span className="font-semibold">{request.book.title}</span>
+                    {t('{name} wants {title}', {
+                      name: request.requester.name,
+                      title: request.book.title,
+                    })}
                   </p>
                   <p className="text-footnote text-muted">
                     {request.requester.email} · {formatDate(request.createdAt)}

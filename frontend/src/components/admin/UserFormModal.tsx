@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -67,13 +68,13 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
         : createUser({ ...values, password }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
-      toast.success(isEditing ? 'User updated' : 'User added')
+      toast.success(isEditing ? t('User updated') : t('User added'))
       onClose()
     },
   })
 
   return (
-    <Modal title={isEditing ? 'Edit user' : 'Add user'} onClose={onClose}>
+    <Modal title={isEditing ? t('Edit user') : t('Add user')} onClose={onClose}>
       <form
         ref={scope}
         onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
@@ -84,13 +85,13 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
           <Alert message={getErrorMessage(mutation.error)} />
         )}
         <Input
-          label="Name"
+          label={t('Name')}
           error={errors.name?.message}
           valid={isFieldValid(form, 'name')}
           {...register('name')}
         />
         <Input
-          label="Email"
+          label={t('Email')}
           type="email"
           autoCapitalize="none"
           spellCheck={false}
@@ -99,24 +100,24 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
           {...register('email')}
         />
         <Input
-          label={isEditing ? 'New password' : 'Password'}
+          label={isEditing ? t('New password') : t('Password')}
           type="password"
           autoComplete="new-password"
-          placeholder={isEditing ? 'Leave blank to keep the current one' : undefined}
+          placeholder={isEditing ? t('Leave blank to keep the current one') : undefined}
           error={errors.password?.message}
           valid={isFieldValid(form, 'password')}
           {...register('password')}
         />
-        <Select label="Role" disabled={isSelf} {...register('role')}>
-          <option value="USER">User</option>
-          <option value="ADMIN">Admin</option>
+        <Select label={t('Role')} disabled={isSelf} {...register('role')}>
+          <option value="USER">{t('User')}</option>
+          <option value="ADMIN">{t('Admin')}</option>
         </Select>
         <div className="flex justify-end gap-2 pt-3">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" loading={mutation.isPending}>
-            {isEditing ? 'Save' : 'Add user'}
+            {isEditing ? t('Save') : t('Add user')}
           </Button>
         </div>
       </form>

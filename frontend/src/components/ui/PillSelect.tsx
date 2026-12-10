@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 type PillSelectProps<Value extends string> = {
   label: string
   value: Value
@@ -20,7 +21,7 @@ export const PillSelect = <Value extends string>({
     >
       {(Object.entries(options) as [Value, string][]).map(([option, optionLabel]) => (
         <option key={option} value={option}>
-          {optionLabel}
+          {t(optionLabel)}
         </option>
       ))}
     </select>
