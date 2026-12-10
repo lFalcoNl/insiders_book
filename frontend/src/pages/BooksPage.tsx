@@ -1,6 +1,76 @@
-export const BooksPage = () => (
-  <section>
-    <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">Books</h1>
-    <p className="mt-1 text-[15px] text-muted">The catalog will appear here</p>
-  </section>
-)
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { getBooks } from '../api/books'
+import { BookCard } from '../components/books/BookCard'
+import { Pagination } from '../components/ui/Pagination'
+import { SearchInput } from '../components/ui/SearchInput'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
+
+export const BooksPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const search = searchParams.get('search') ?? ''
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+
+  const [searchInput, setSearchInput] = useState(search)
+  const debouncedSearch = useDebouncedValue(searchInput)
+
+  useEffect(() => {
+    if (debouncedSearch === search) return
+    setSearchParams(debouncedSearch ? { search: debouncedSearch } : {})
+  }, [debouncedSearch, search, setSearchParams])
+
+  const { data, isPending, isError, isPlaceholderData } = useQuery({
+    queryKey: ['books', 'catalog', search, page],
+    queryFn: () => getBooks({ search, page }),
+    placeholderData: keepPreviousData,
+  })
+
+  const changePage = (nextPage: number) => {
+    setSearchParams({ ...(search && { search }), page: String(nextPage) })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <section>
+      <div className="mb-8">
+        <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">Books</h1>
+        <p className="mb-5 text-[15px] text-muted">Find a book and ask its owner for an exchange</p>
+        <div className="max-w-md">
+          <SearchInput
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Search by title or author"
+            aria-label="Search books"
+          />
+        </div>
+      </div>
+
+      {isPending && <p className="text-muted">Loading books...</p>}
+      {isError && <p className="text-danger">Could not load books. Try again later.</p>}
+
+      {data && data.items.length === 0 && (
+        <div data-glass-content className="rounded-group bg-surface px-4 py-14 text-center">
+          <p className="text-xl font-semibold">No books found</p>
+          <p className="mt-1 text-[15px] text-muted">
+            {search ? 'Try a different title or author' : 'Nobody has added a book yet'}
+          </p>
+        </div>
+      )}
+
+      {data && data.items.length > 0 && (
+        <div
+          className={`grid grid-cols-2 gap-4 transition-opacity sm:grid-cols-3 lg:grid-cols-4 ${
+            isPlaceholderData ? 'opacity-60' : ''
+          }`}
+        >
+          {data.items.map((book) => (
+            <BookCard key={book.id} book={book} linkTo={`/books/${book.id}`} />
+          ))}
+        </div>
+      )}
+
+      {data && <Pagination page={data.page} totalPages={data.totalPages} onChange={changePage} />}
+    </section>
+  )
+}

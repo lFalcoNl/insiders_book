@@ -22,3 +22,18 @@ export type Book = {
   createdAt: string
   ownerId: string
 }
+
+export type BookOwner = {
+  id: string
+  name: string
+}
+
+export type CatalogBook = Book & { owner: BookOwner }
+
+export type BooksPage = {
+  items: CatalogBook[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
