@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { register as registerUser } from '../api/auth'
 import { getErrorMessage, isConflictError } from '../api/errors'
@@ -15,6 +15,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useShake } from '../hooks/useShake'
 import { isFieldValid } from '../lib/form'
 import { emailSchema, newPasswordSchema } from '../lib/validation'
+import { TextLink } from '../components/ui/TextLink'
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60, 'Name is too long'),
@@ -54,7 +55,7 @@ export const RegisterPage = () => {
       subtitle="Join and start swapping books with other readers"
       footer={
         <>
-          Already have an account? <Link to="/login">Log in</Link>
+          Already have an account? <TextLink to="/login">Log in</TextLink>
         </>
       }
     >
@@ -105,7 +106,7 @@ export const RegisterPage = () => {
           />
           <PasswordRules value={password} visible={isPasswordFocused || password.length > 0} />
         </div>
-        <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
+        <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
           Create account
         </Button>
       </form>

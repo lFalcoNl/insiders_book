@@ -30,14 +30,14 @@ export const TabBar = () => {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden"
     >
-      <ul className="glass mx-auto flex max-w-md items-stretch gap-1 rounded-[26px] p-1.5">
+      <ul className="glass mx-auto flex max-w-md items-stretch gap-1 rounded-xl p-1.5">
         {tabs.map(({ to, label, icon: TabIcon }) => (
           <li key={to} className="flex-1">
             <NavLink
               to={to}
               end={to === '/books'}
               className={({ isActive }) =>
-                `relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition-colors active:scale-95 ${
+                `relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-semibold transition-colors active:scale-95 ${
                   isActive ? 'text-accent' : 'text-muted'
                 }`
               }
@@ -48,7 +48,7 @@ export const TabBar = () => {
                     <motion.span
                       layoutId="tab-active"
                       transition={liquidSpring}
-                      className="absolute inset-0 rounded-[20px] bg-fill"
+                      className="absolute inset-0 rounded-lg bg-fill"
                     />
                   )}
                   <TabIcon className="relative size-6" />

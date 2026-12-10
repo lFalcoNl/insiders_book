@@ -25,9 +25,9 @@ const profileSchema = z.object({
 type ProfileForm = z.infer<typeof profileSchema>
 
 const Stat = ({ label, value }: { label: string; value: number }) => (
-  <div data-glass-content className="rounded-group bg-surface px-5 py-4">
-    <p className="text-[13px] text-muted">{label}</p>
-    <p className="text-[34px] leading-[41px] font-bold tracking-tight">{value}</p>
+  <div data-glass-content className="rounded-md bg-surface px-5 py-4">
+    <p className="text-footnote text-muted">{label}</p>
+    <p className="text-large-title leading-[41px] font-bold tracking-tight">{value}</p>
   </div>
 )
 
@@ -74,7 +74,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
         <Alert message={getErrorMessage(mutation.error)} />
       )}
       {mutation.isSuccess && (
-        <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
+        <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
           Profile saved
         </p>
       )}
@@ -112,8 +112,8 @@ export const ProfilePage = () => {
       <div className="flex items-center gap-4">
         <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-16" />
         <div>
-          <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{user.name}</h1>
-          <p className="text-[15px] text-muted">{user.email}</p>
+          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">{user.name}</h1>
+          <p className="text-subhead text-muted">{user.email}</p>
         </div>
       </div>
 
@@ -124,31 +124,31 @@ export const ProfilePage = () => {
 
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="mb-4 text-xl font-bold tracking-tight">Edit profile</h2>
+          <h2 className="mb-4 text-title font-bold tracking-tight">Edit profile</h2>
           <ProfileEditor key={user.id} profile={profile} />
         </div>
 
         <div>
-          <h2 className="mb-4 text-xl font-bold tracking-tight">Incoming exchange requests</h2>
+          <h2 className="mb-4 text-title font-bold tracking-tight">Incoming exchange requests</h2>
           {incomingRequests.length === 0 ? (
             <p
               data-glass-content
-              className="rounded-group bg-surface px-4 py-8 text-center text-[15px] text-muted"
+              className="rounded-md bg-surface px-4 py-8 text-center text-subhead text-muted"
             >
               Nobody has requested your books yet
             </p>
           ) : (
             <ul
               data-glass-content
-              className="divide-y divide-separator overflow-hidden rounded-group bg-surface"
+              className="divide-y divide-separator overflow-hidden rounded-md bg-surface"
             >
               {incomingRequests.map((request) => (
-                <li key={request.id} className="px-4 py-3 text-[15px]">
+                <li key={request.id} className="px-4 py-3 text-subhead">
                   <p>
                     <span className="font-semibold">{request.requester.name}</span> wants{' '}
                     <span className="font-semibold">{request.book.title}</span>
                   </p>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-footnote text-muted">
                     {request.requester.email} · {new Date(request.createdAt).toLocaleDateString()}
                   </p>
                 </li>

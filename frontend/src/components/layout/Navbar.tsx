@@ -3,13 +3,15 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { liquidSpring } from '../../lib/motion'
 import { useAuthStore } from '../../store/auth'
 import { Button } from '../ui/Button'
+import { IconButton } from '../ui/IconButton'
+import { LinkButton } from '../ui/LinkButton'
 import { SignOutIcon } from '../ui/Icons'
 import ThemeToggle from '../ui/ThemeToggle'
 import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative rounded-full px-3.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors ${
+  `relative rounded-full px-3.5 py-2 text-subhead font-medium whitespace-nowrap transition-colors ${
     isActive ? 'text-accent' : 'text-muted hover:text-label'
   }`
 
@@ -55,33 +57,27 @@ export const Navbar = () => {
               <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10" />
             </NavLink>
             <span className="hidden sm:block">
-              <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
+              <Button variant="ghost" size="sm" onClick={handleLogout}>
                 Log out
               </Button>
             </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Log out"
-              className="grid size-11 place-items-center rounded-full bg-fill text-muted transition active:scale-90 sm:hidden"
-            >
-              <SignOutIcon className="size-5" />
-            </button>
+            <span className="sm:hidden">
+              <IconButton
+                label="Log out"
+                variant="secondary"
+                icon={<SignOutIcon className="size-5" />}
+                onClick={handleLogout}
+              />
+            </span>
           </>
         ) : (
           <>
             <span className="hidden sm:block">
-              <Button
-                variant="secondary"
-                onClick={() => navigate('/login')}
-                className="min-h-10 px-4 py-2"
-              >
+              <LinkButton to="/login" variant="secondary">
                 Log in
-              </Button>
+              </LinkButton>
             </span>
-            <Button onClick={() => navigate('/register')} className="min-h-10 px-4 py-2">
-              Sign up
-            </Button>
+            <LinkButton to="/register">Sign up</LinkButton>
           </>
         )}
       </div>

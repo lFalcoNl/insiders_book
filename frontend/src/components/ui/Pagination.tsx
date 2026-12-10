@@ -11,13 +11,18 @@ export const Pagination = ({ page, totalPages, onChange }: PaginationProps) => {
 
   return (
     <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-4">
-      <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
         Previous
       </Button>
-      <span className="text-[15px] text-muted">
+      <span className="text-subhead text-muted">
         Page {page} of {totalPages}
       </span>
-      <Button variant="secondary" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={page >= totalPages}
+        onClick={() => onChange(page + 1)}
+      >
         Next
       </Button>
     </nav>

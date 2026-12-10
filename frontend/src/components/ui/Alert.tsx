@@ -5,7 +5,7 @@ export const Alert = ({ message }: { message: string }) => (
   <motion.div
     {...fadeSlideIn}
     role="alert"
-    className="rounded-group bg-danger/10 px-4 py-3 text-[15px] text-danger"
+    className="rounded-md bg-danger/10 px-4 py-3 text-subhead text-danger"
   >
     {message}
   </motion.div>

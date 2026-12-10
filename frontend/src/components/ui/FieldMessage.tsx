@@ -19,7 +19,7 @@ export const FieldMessage = ({ id, message, tone = 'error' }: FieldMessageProps)
           animate={{ opacity: 1, height: 'auto', y: 0 }}
           exit={{ opacity: 0, height: 0, y: -4 }}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-          className={`flex items-center gap-1.5 overflow-hidden px-4 pt-1.5 text-[13px] leading-[18px] ${
+          className={`flex items-center gap-1.5 overflow-hidden px-4 pt-1.5 text-footnote leading-[18px] ${
             tone === 'error' ? 'text-danger' : 'text-muted'
           }`}
         >

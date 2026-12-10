@@ -28,10 +28,10 @@ export const MyBooksPage = () => {
     <section>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">My books</h1>
-          <p className="text-[15px] text-muted">Books you are ready to exchange</p>
+          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">My books</h1>
+          <p className="text-subhead text-muted">Books you are ready to exchange</p>
         </div>
-        <Button onClick={() => setIsAdding(true)}>Add book</Button>
+        {books?.length !== 0 && <Button onClick={() => setIsAdding(true)}>Add book</Button>}
       </div>
 
       {showSkeleton && <BookGridSkeleton />}
@@ -40,11 +40,11 @@ export const MyBooksPage = () => {
       {books?.length === 0 && (
         <div
           data-glass-content
-          className="flex flex-col items-center rounded-group bg-surface px-4 py-12 text-center"
+          className="flex flex-col items-center rounded-md bg-surface px-4 py-12 text-center"
         >
           <Owl mode="idle" progress={0} />
-          <p className="mt-2 text-xl font-semibold">You have no books yet</p>
-          <p className="mt-1 mb-6 text-[15px] text-muted">
+          <p className="mt-2 text-title font-semibold">You have no books yet</p>
+          <p className="mt-1 mb-6 text-subhead text-muted">
             Add your first book so others can request an exchange
           </p>
           <Button onClick={() => setIsAdding(true)}>Add book</Button>
@@ -62,13 +62,15 @@ export const MyBooksPage = () => {
                 <div className="flex gap-2">
                   <Button
                     variant="secondary"
+                    size="sm"
                     onClick={() => setBookToEdit(book)}
                     className="flex-1"
                   >
                     Edit
                   </Button>
                   <Button
-                    variant="secondary"
+                    variant="danger-soft"
+                    size="sm"
                     onClick={() => setBookToDelete(book)}
                     className="flex-1"
                   >

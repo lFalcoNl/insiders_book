@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { forwardRef, useState, type InputHTMLAttributes } from 'react'
 import { FieldMessage } from './FieldMessage'
 import { AlertIcon, CheckIcon, EyeIcon, EyeOffIcon } from './Icons'
+import { IconButton } from './IconButton'
 
 type FieldState = 'idle' | 'valid' | 'invalid'
 
@@ -44,13 +45,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div>
         <label
           htmlFor={inputId}
-          className={`block rounded-group bg-surface px-4 pt-2 pb-1.5 transition-shadow focus-within:ring-2 ${
+          className={`flex min-h-control-lg flex-col justify-center rounded-md bg-surface px-4 transition-shadow focus-within:ring-2 ${
             error
               ? 'ring-2 ring-danger/50 focus-within:ring-danger/60'
               : 'focus-within:ring-accent/40'
           }`}
         >
-          <span className="block text-[13px] leading-[18px] text-muted">{label}</span>
+          <span className="block text-footnote leading-[18px] text-muted">{label}</span>
           <span className="flex items-center gap-2">
             <input
               ref={ref}
@@ -58,21 +59,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               type={isPassword && isRevealed ? 'text' : type}
               aria-invalid={Boolean(error)}
               aria-describedby={messageId}
-              className={`min-w-0 flex-1 bg-transparent py-0.5 text-[17px] leading-[22px] text-label outline-none placeholder:text-muted/60 ${className}`}
+              className={`min-w-0 flex-1 bg-transparent py-0 text-body leading-[22px] text-label outline-none placeholder:text-muted/60 ${className}`}
               {...props}
             />
             <StateMark state={state} />
             {isPassword && (
-              <button
-                type="button"
-                aria-label={isRevealed ? 'Hide password' : 'Show password'}
+              <IconButton
+                label={isRevealed ? 'Hide password' : 'Show password'}
+                size="sm"
                 aria-pressed={isRevealed}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setIsRevealed((current) => !current)}
-                className="-my-2 -mr-2 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-label"
-              >
-                {isRevealed ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
-              </button>
+                className="-my-2 -mr-2"
+                icon={
+                  isRevealed ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />
+                }
+              />
             )}
           </span>
         </label>

@@ -3,15 +3,39 @@
 
 @theme inline {
   --font-sans: var(--font);
+
   --color-canvas: var(--background);
   --color-surface: var(--row);
   --color-label: var(--label);
   --color-muted: var(--label-secondary);
   --color-separator: var(--separator);
   --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
   --color-accent: var(--blue);
+  --color-accent-hover: color-mix(in srgb, var(--blue) 88%, black);
+  --color-on-accent: var(--on-color);
   --color-danger: var(--red);
+  --color-danger-hover: color-mix(in srgb, var(--red) 88%, black);
+  --color-on-danger: var(--on-color);
   --color-success: var(--green);
-  --radius-group: 12px;
-  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-warning: var(--orange);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --spacing-control-sm: 36px;
+  --spacing-control-md: 44px;
+  --spacing-control-lg: 56px;
+
+  --text-caption: 11px;
+  --text-footnote: 13px;
+  --text-subhead: 15px;
+  --text-body: 17px;
+  --text-title: 20px;
+  --text-title-2: 26px;
+  --text-large-title: 34px;
+
+  --ease-move: var(--ease-standard);
 }

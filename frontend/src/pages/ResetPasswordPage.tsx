@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { resetPassword } from '../api/auth'
 import { getErrorMessage } from '../api/errors'
@@ -15,6 +15,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useShake } from '../hooks/useShake'
 import { isFieldValid } from '../lib/form'
 import { newPasswordSchema } from '../lib/validation'
+import { TextLink } from '../components/ui/TextLink'
 
 const resetSchema = z
   .object({
@@ -53,7 +54,7 @@ export const ResetPasswordPage = () => {
     <AuthCard
       title="New password"
       subtitle="Choose a password you have not used before"
-      footer={<Link to="/login">Back to log in</Link>}
+      footer={<TextLink to="/login">Back to log in</TextLink>}
     >
       {!token ? (
         <Alert message="This reset link is incomplete. Request a new one from the forgot password page." />
@@ -91,7 +92,7 @@ export const ResetPasswordPage = () => {
             valid={isFieldValid(form, 'confirmPassword')}
             {...register('confirmPassword')}
           />
-          <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
+          <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
             Update password
           </Button>
         </form>

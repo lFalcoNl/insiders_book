@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { getBook } from '../api/books'
 import { getErrorMessage } from '../api/errors'
 import { BookCover } from '../components/books/BookCover'
@@ -9,6 +9,7 @@ import { RequestExchange } from '../components/books/RequestExchange'
 import { Button } from '../components/ui/Button'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
+import { TextLink } from '../components/ui/TextLink'
 
 export const BookDetailsPage = () => {
   const { id = '' } = useParams()
@@ -29,9 +30,9 @@ export const BookDetailsPage = () => {
 
   return (
     <section>
-      <Link to="/books" className="mb-6 inline-block text-[15px] font-medium text-accent">
+      <TextLink to="/books" className="mb-6 text-subhead">
         Back to books
-      </Link>
+      </TextLink>
 
       {isPending && <p className="text-muted">Loading book...</p>}
       {isError && <p className="text-danger">{getErrorMessage(error)}</p>}
@@ -39,23 +40,25 @@ export const BookDetailsPage = () => {
       {book && (
         <div
           data-glass-content
-          className="grid gap-8 rounded-group bg-surface p-6 sm:grid-cols-[260px_1fr]"
+          className="grid gap-8 rounded-md bg-surface p-6 sm:grid-cols-[260px_1fr]"
         >
           <BookCover
             title={book.title}
             imageUrl={book.imageUrl}
-            className="aspect-3/4 w-full rounded-group"
+            className="aspect-3/4 w-full rounded-md"
           />
           <div className="flex flex-col">
-            <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{book.title}</h1>
-            <p className="mt-1 text-xl text-muted">{book.author}</p>
-            <dl className="mt-6 space-y-3 text-[15px]">
+            <h1 className="text-large-title leading-[41px] font-bold tracking-tight">
+              {book.title}
+            </h1>
+            <p className="mt-1 text-title text-muted">{book.author}</p>
+            <dl className="mt-6 space-y-3 text-subhead">
               <div>
-                <dt className="text-[13px] text-muted">Owner</dt>
+                <dt className="text-footnote text-muted">Owner</dt>
                 <dd className="font-medium">{book.owner.name}</dd>
               </div>
               <div>
-                <dt className="text-[13px] text-muted">Added</dt>
+                <dt className="text-footnote text-muted">Added</dt>
                 <dd className="font-medium">{new Date(book.createdAt).toLocaleDateString()}</dd>
               </div>
             </dl>
@@ -64,11 +67,7 @@ export const BookDetailsPage = () => {
             </div>
             {isAdmin && (
               <div className="mt-4">
-                <Button
-                  variant="secondary"
-                  className="text-danger"
-                  onClick={() => setIsDeleting(true)}
-                >
+                <Button variant="danger-soft" onClick={() => setIsDeleting(true)}>
                   Delete book
                 </Button>
               </div>

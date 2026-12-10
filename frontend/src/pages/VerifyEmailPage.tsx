@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { resendVerification, verifyEmail } from '../api/auth'
 import { getErrorCode, getErrorMessage } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
@@ -11,6 +11,7 @@ import { useCountdown } from '../hooks/useCountdown'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useShake } from '../hooks/useShake'
 import { useAuthStore } from '../store/auth'
+import { TextLink } from '../components/ui/TextLink'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 60
@@ -63,7 +64,7 @@ export const VerifyEmailPage = () => {
     <AuthCard
       title="Check your email"
       subtitle={`We sent a 6 digit code to ${email}`}
-      footer={<Link to="/login">Back to log in</Link>}
+      footer={<TextLink to="/login">Back to log in</TextLink>}
     >
       <div ref={scope}>
         <CodeInput
@@ -94,7 +95,8 @@ export const VerifyEmailPage = () => {
         loading={resend.isPending}
         disabled={secondsLeft > 0}
         onClick={() => resend.mutate()}
-        className="mt-6 w-full"
+        fullWidth
+        className="mt-6"
       >
         {secondsLeft > 0 ? `Send a new code in ${secondsLeft} s` : 'Send a new code'}
       </Button>

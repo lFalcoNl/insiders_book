@@ -17,7 +17,7 @@ export const SearchInput = ({ className = '', ...props }: SearchInputProps) => (
     </svg>
     <input
       type="search"
-      className={`min-h-11 w-full bg-transparent text-[17px] text-label outline-none placeholder:text-muted/60 ${className}`}
+      className={`min-h-control-md w-full bg-transparent text-body text-label outline-none placeholder:text-muted/60 ${className}`}
       {...props}
     />
   </label>

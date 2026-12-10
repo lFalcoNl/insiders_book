@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 export const Logo = () => (
   <Link
     to="/books"
-    className="flex items-center gap-2 text-[17px] font-bold tracking-tight text-label"
+    className="flex items-center gap-2 text-body font-bold tracking-tight whitespace-nowrap text-label"
   >
     <svg
       viewBox="0 0 24 24"
