@@ -1,5 +1,5 @@
 export const Alert = ({ message }: { message: string }) => (
-  <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+  <div role="alert" className="rounded-group bg-danger/10 px-4 py-3 text-[15px] text-danger">
     {message}
   </div>
 )
