@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getBook } from '../api/books'
 import { getErrorMessage } from '../api/errors'
 import { BookCover } from '../components/books/BookCover'
+import { RequestExchange } from '../components/books/RequestExchange'
 
 export const BookDetailsPage = () => {
   const { id = '' } = useParams()
@@ -48,6 +49,9 @@ export const BookDetailsPage = () => {
                 <dd className="font-medium">{new Date(book.createdAt).toLocaleDateString()}</dd>
               </div>
             </dl>
+            <div className="mt-8">
+              <RequestExchange book={book} />
+            </div>
           </div>
         </div>
       )}

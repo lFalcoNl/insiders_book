@@ -40,3 +40,7 @@ export const getBooks = async ({ search, page }: BooksQuery): Promise<BooksPage>
 
 export const getBook = async (id: string): Promise<CatalogBook> =>
   (await apiClient.get<CatalogBook>(`/books/${id}`)).data
+
+export const requestExchange = async (bookId: string): Promise<void> => {
+  await apiClient.post(`/books/${bookId}/exchange-requests`)
+}
