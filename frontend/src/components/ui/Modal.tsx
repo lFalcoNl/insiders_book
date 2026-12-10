@@ -18,7 +18,7 @@ export const Modal = ({ title, onClose, children }: ModalProps) => {
       ref={dialogRef}
       onClose={onClose}
       onClick={(event) => event.target === dialogRef.current && onClose()}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-canvas p-0 text-label shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-canvas p-0 text-label shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
