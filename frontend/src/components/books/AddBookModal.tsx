@@ -58,15 +58,17 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
         <Input label="Author" error={errors.author?.message} {...register('author')} />
 
         <div className="space-y-2">
-          <span className="block text-sm font-medium text-stone-700">Cover photo (optional)</span>
-          <div className="inline-flex rounded-lg bg-stone-100 p-1 text-sm">
+          <span className="block px-1 text-[13px] text-muted">Cover photo (optional)</span>
+          <div className="inline-flex rounded-full bg-fill p-1 text-[15px]">
             {(['url', 'file'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => setSource(option)}
-                className={`rounded-md px-3 py-1 font-medium transition ${
-                  source === option ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-800'
+                className={`rounded-full px-4 py-1 font-medium transition ${
+                  source === option
+                    ? 'bg-surface text-label shadow-sm'
+                    : 'text-muted hover:text-label'
                 }`}
               >
                 {option === 'url' ? 'Link' : 'Upload'}
@@ -85,7 +87,7 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-emerald-800 hover:file:bg-emerald-100"
+              className="block w-full text-[15px] text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-[15px] file:font-semibold file:text-accent"
             />
           )}
         </div>
