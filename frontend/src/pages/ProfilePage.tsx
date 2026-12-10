@@ -16,6 +16,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 import type { Profile } from '../types'
 import { toast } from '../store/toast'
+import { formatDate } from '../lib/format'
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -146,7 +147,7 @@ export const ProfilePage = () => {
                     <span className="font-semibold">{request.book.title}</span>
                   </p>
                   <p className="text-footnote text-muted">
-                    {request.requester.email} · {new Date(request.createdAt).toLocaleDateString()}
+                    {request.requester.email} · {formatDate(request.createdAt)}
                   </p>
                 </li>
               ))}

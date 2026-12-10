@@ -59,6 +59,12 @@ button:not(:disabled) {
   touch-action: manipulation;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 button:disabled {
   opacity: var(--disabled-opacity);
 }

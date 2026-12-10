@@ -67,6 +67,13 @@ export const BooksPage = () => {
       )}
 
       {data && data.items.length > 0 && (
+        <p className="mb-4 text-footnote text-muted tabular-nums">
+          {data.total} {data.total === 1 ? 'book' : 'books'}
+          {search && ` for "${search}"`}
+        </p>
+      )}
+
+      {data && data.items.length > 0 && (
         <div
           className={`grid grid-cols-2 gap-4 transition-opacity sm:grid-cols-3 lg:grid-cols-4 ${
             isPlaceholderData ? 'opacity-60' : ''
