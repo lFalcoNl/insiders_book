@@ -20,6 +20,11 @@ model User {
   passwordHash     String
   role             Role              @default(USER)
   avatarUrl        String?
+  emailVerifiedAt       DateTime?
+  verificationCodeHash  String?
+  verificationExpiresAt DateTime?
+  verificationSentAt    DateTime?
+  verificationAttempts  Int       @default(0)
   createdAt        DateTime          @default(now())
   books            Book[]
   sentRequests     ExchangeRequest[] @relation("Requester")

@@ -2,6 +2,7 @@ import axios from 'axios'
 
 type ApiErrorBody = {
   message?: string
+  code?: string
   fields?: Record<string, string>
 }
 
@@ -14,3 +15,6 @@ export const getErrorMessage = (error: unknown): string => {
 
 export const isConflictError = (error: unknown): boolean =>
   axios.isAxiosError(error) && error.response?.status === 409
+
+export const getErrorCode = (error: unknown): string | undefined =>
+  axios.isAxiosError<ApiErrorBody>(error) ? error.response?.data?.code : undefined

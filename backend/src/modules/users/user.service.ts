@@ -33,7 +33,9 @@ export const listUsers = async () => {
 export const createUser = async ({ password, ...data }: CreateUserInput) => {
   await assertEmailAvailable(data.email);
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  const user = await prisma.user.create({ data: { ...data, passwordHash } });
+  const user = await prisma.user.create({
+    data: { ...data, passwordHash, emailVerifiedAt: new Date() }
+  });
   return toPublicUser(user);
 };
 

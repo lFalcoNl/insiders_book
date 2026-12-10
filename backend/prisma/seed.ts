@@ -13,7 +13,8 @@ const seedAdmin = async () => {
       name: 'Admin',
       email: env.ADMIN_EMAIL,
       passwordHash,
-      role: Role.ADMIN
+      role: Role.ADMIN,
+      emailVerifiedAt: new Date()
     }
   });
 
