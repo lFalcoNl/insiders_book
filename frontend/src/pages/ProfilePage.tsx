@@ -17,6 +17,7 @@ import { useAuthStore } from '../store/auth'
 import type { Profile } from '../types'
 import { toast } from '../store/toast'
 import { formatDate } from '../lib/format'
+import { ErrorState } from '../components/ui/ErrorState'
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -98,10 +99,22 @@ export const ProfilePage = () => {
     data: profile,
     isPending,
     isError,
+    error,
+    refetch,
+    isRefetching,
   } = useQuery({ queryKey: ['profile'], queryFn: getProfile })
 
   if (isPending) return <p className="text-muted">Loading profile...</p>
-  if (isError) return <p className="text-danger">Could not load your profile. Try again later.</p>
+  if (isError) {
+    return (
+      <ErrorState
+        title="Could not load your profile"
+        error={error}
+        onRetry={() => refetch()}
+        isRetrying={isRefetching}
+      />
+    )
+  }
 
   const { user, booksCount, incomingRequests } = profile
 

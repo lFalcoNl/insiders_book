@@ -8,7 +8,10 @@ type ApiErrorBody = {
 
 export const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
-    return error.response?.data?.message ?? 'Cannot reach the server'
+    return (
+      error.response?.data?.message ??
+      'Cannot reach the server. It may be starting up, try again in a moment.'
+    )
   }
   return 'Something went wrong'
 }

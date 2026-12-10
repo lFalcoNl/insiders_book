@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getBook } from '../api/books'
-import { getErrorMessage } from '../api/errors'
 import { BookCover } from '../components/books/BookCover'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import { RequestExchange } from '../components/books/RequestExchange'
@@ -11,6 +10,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { formatDate } from '../lib/format'
 import { useAuthStore } from '../store/auth'
 import { TextLink } from '../components/ui/TextLink'
+import { ErrorState } from '../components/ui/ErrorState'
 
 export const BookDetailsPage = () => {
   const { id = '' } = useParams()
@@ -22,6 +22,8 @@ export const BookDetailsPage = () => {
     isPending,
     isError,
     error,
+    refetch,
+    isRefetching,
   } = useQuery({
     queryKey: ['books', 'details', id],
     queryFn: () => getBook(id),
@@ -47,7 +49,14 @@ export const BookDetailsPage = () => {
           </div>
         </div>
       )}
-      {isError && <p className="text-danger">{getErrorMessage(error)}</p>}
+      {isError && (
+        <ErrorState
+          title="Could not load this book"
+          error={error}
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+        />
+      )}
 
       {book && (
         <div

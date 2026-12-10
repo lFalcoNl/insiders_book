@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 import type { AdminUser } from '../types'
+import { ErrorState } from '../components/ui/ErrorState'
 
 type Dialog =
   { type: 'add' } | { type: 'edit'; user: AdminUser } | { type: 'delete'; user: AdminUser }
@@ -19,6 +20,9 @@ export const AdminPage = () => {
     data: users,
     isPending,
     isError,
+    error,
+    refetch,
+    isRefetching,
   } = useQuery({ queryKey: ['admin', 'users'], queryFn: getUsers })
 
   const closeDialog = () => setDialog(null)
@@ -34,7 +38,14 @@ export const AdminPage = () => {
       </div>
 
       {isPending && <p className="text-muted">Loading users...</p>}
-      {isError && <p className="text-danger">Could not load users. Try again later.</p>}
+      {isError && (
+        <ErrorState
+          title="Could not load users"
+          error={error}
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+        />
+      )}
 
       {users && (
         <ul

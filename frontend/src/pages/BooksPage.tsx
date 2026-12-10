@@ -9,6 +9,7 @@ import { SearchInput } from '../components/ui/SearchInput'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { ErrorState } from '../components/ui/ErrorState'
 
 export const BooksPage = () => {
   usePageTitle('Books')
@@ -24,7 +25,7 @@ export const BooksPage = () => {
     setSearchParams(debouncedSearch ? { search: debouncedSearch } : {})
   }, [debouncedSearch, search, setSearchParams])
 
-  const { data, isPending, isError, isPlaceholderData } = useQuery({
+  const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useQuery({
     queryKey: ['books', 'catalog', search, page],
     queryFn: () => getBooks({ search, page }),
     placeholderData: keepPreviousData,
@@ -55,7 +56,14 @@ export const BooksPage = () => {
       </div>
 
       {showSkeleton && <BookGridSkeleton />}
-      {isError && <p className="text-danger">Could not load books. Try again later.</p>}
+      {isError && (
+        <ErrorState
+          title="Could not load books"
+          error={error}
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+        />
+      )}
 
       {data && data.items.length === 0 && (
         <div data-glass-content className="rounded-md bg-surface px-4 py-14 text-center">
