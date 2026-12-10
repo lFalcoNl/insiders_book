@@ -12,7 +12,7 @@ const envSchema = z.object({
     .default('http://localhost:5173')
     .transform((value) => value.split(',').map((origin) => origin.trim().replace(/\/+$/, ''))),
   ADMIN_EMAIL: z.string().default('admin@bookexchange.dev'),
-  ADMIN_PASSWORD: z.string().default('Admin12345'),
+  ADMIN_PASSWORD: z.string().min(8),
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default('Book Exchange <no-reply@localhost>')
 });
