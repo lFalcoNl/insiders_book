@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { getErrorMessage } from '../../api/errors'
+import { getErrorMessage, isConflictError } from '../../api/errors'
 import { createUser, updateUser } from '../../api/users'
 import type { AdminUser } from '../../types'
 import { Alert } from '../ui/Alert'
@@ -43,8 +43,10 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<UserForm>({
+    mode: 'onTouched',
     resolver: zodResolver(isEditing ? editSchema : createSchema),
     defaultValues: {
       name: user?.name ?? '',
@@ -55,6 +57,9 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
   })
 
   const mutation = useMutation({
+    onError: (error) => {
+      if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
+    },
     mutationFn: ({ password, ...values }: UserForm) =>
       user
         ? updateUser(user.id, { ...values, ...(password && { password }) })
@@ -72,7 +77,9 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
         className="space-y-3"
         noValidate
       >
-        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+        {mutation.isError && !isConflictError(mutation.error) && (
+          <Alert message={getErrorMessage(mutation.error)} />
+        )}
         <Input label="Name" error={errors.name?.message} {...register('name')} />
         <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
         <Input

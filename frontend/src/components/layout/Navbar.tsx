@@ -6,7 +6,7 @@ import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-full px-3.5 py-2 text-[15px] font-medium transition ${
+  `rounded-full px-3.5 py-2 text-[15px] font-medium whitespace-nowrap transition ${
     isActive ? 'bg-fill text-accent' : 'text-muted hover:text-label'
   }`
 
@@ -20,26 +20,24 @@ export const Navbar = () => {
   }
 
   return (
-    <header className="glass mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-5">
-      <div className="flex items-center gap-4">
-        <Logo />
-        <nav className="flex items-center">
-          <NavLink to="/books" className={linkClass}>
-            Books
+    <header className="glass mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 rounded-[28px] py-1.5 pr-1.5 pl-5 sm:flex-nowrap sm:rounded-full">
+      <Logo />
+      <nav className="order-last flex w-full items-center justify-center pb-1 sm:order-none sm:w-auto sm:justify-start sm:pb-0">
+        <NavLink to="/books" className={linkClass}>
+          Books
+        </NavLink>
+        {user && (
+          <NavLink to="/me/books" className={linkClass}>
+            My books
           </NavLink>
-          {user && (
-            <NavLink to="/me/books" className={linkClass}>
-              My books
-            </NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/admin" className={linkClass}>
-              Admin
-            </NavLink>
-          )}
-        </nav>
-      </div>
-      <div className="flex items-center gap-2">
+        )}
+        {user?.role === 'ADMIN' && (
+          <NavLink to="/admin" className={linkClass}>
+            Admin
+          </NavLink>
+        )}
+      </nav>
+      <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
         {user ? (
           <>

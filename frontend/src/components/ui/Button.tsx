@@ -23,7 +23,7 @@ export const Button = ({
 }: ButtonProps) => (
   <button
     disabled={disabled || loading}
-    className={`inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full px-5 py-2.5 text-[15px] font-semibold transition duration-300 ease-move active:scale-95 active:opacity-85 ${variantClasses[variant]} ${className}`}
+    className={`inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full px-5 py-2.5 text-[15px] font-semibold whitespace-nowrap transition duration-300 ease-move active:scale-95 active:opacity-85 ${variantClasses[variant]} ${className}`}
     {...props}
   >
     {loading && <span className="spinner" />}

@@ -9,3 +9,14 @@ export const login = async (payload: LoginPayload): Promise<AuthResponse> =>
 
 export const register = async (payload: RegisterPayload): Promise<AuthResponse> =>
   (await apiClient.post<AuthResponse>('/auth/register', payload)).data
+
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  await apiClient.post('/auth/forgot-password', { email })
+}
+
+export const resetPassword = async (payload: {
+  token: string
+  password: string
+}): Promise<void> => {
+  await apiClient.post('/auth/reset-password', payload)
+}

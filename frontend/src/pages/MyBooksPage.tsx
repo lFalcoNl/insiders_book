@@ -3,12 +3,15 @@ import { useState } from 'react'
 import { getMyBooks } from '../api/books'
 import { AddBookModal } from '../components/books/AddBookModal'
 import { BookCard } from '../components/books/BookCard'
+import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import Falcon from '../components/mascot/Falcon'
 import { Button } from '../components/ui/Button'
+import { usePageTitle } from '../hooks/usePageTitle'
 import type { Book } from '../types'
 
 export const MyBooksPage = () => {
+  usePageTitle('My books')
   const [isAdding, setIsAdding] = useState(false)
   const [bookToDelete, setBookToDelete] = useState<Book | null>(null)
   const {
@@ -19,7 +22,7 @@ export const MyBooksPage = () => {
 
   return (
     <section>
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">My books</h1>
           <p className="text-[15px] text-muted">Books you are ready to exchange</p>
@@ -27,7 +30,7 @@ export const MyBooksPage = () => {
         <Button onClick={() => setIsAdding(true)}>Add book</Button>
       </div>
 
-      {isPending && <p className="text-muted">Loading your books...</p>}
+      {isPending && <BookGridSkeleton />}
       {isError && <p className="text-danger">Could not load your books. Try again later.</p>}
 
       {books?.length === 0 && (

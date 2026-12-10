@@ -9,6 +9,7 @@ import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 
 const loginSchema = z.object({
@@ -19,6 +20,7 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>
 
 export const LoginPage = () => {
+  usePageTitle('Log in')
   const navigate = useNavigate()
   const location = useLocation()
   const setSession = useAuthStore((state) => state.setSession)
@@ -28,7 +30,7 @@ export const LoginPage = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
+  } = useForm<LoginForm>({ mode: 'onTouched', resolver: zodResolver(loginSchema) })
 
   const mutation = useMutation({
     mutationFn: login,
@@ -68,6 +70,11 @@ export const LoginPage = () => {
           error={errors.password?.message}
           {...register('password')}
         />
+        <div className="text-right">
+          <Link to="/forgot-password" className="text-[15px] font-medium text-accent">
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
           Log in
         </Button>

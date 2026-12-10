@@ -4,11 +4,12 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { register as registerUser } from '../api/auth'
-import { getErrorMessage } from '../api/errors'
+import { getErrorMessage, isConflictError } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 
 const registerSchema = z.object({
@@ -20,16 +21,21 @@ const registerSchema = z.object({
 type RegisterForm = z.infer<typeof registerSchema>
 
 export const RegisterPage = () => {
+  usePageTitle('Sign up')
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
-  } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) })
+  } = useForm<RegisterForm>({ mode: 'onTouched', resolver: zodResolver(registerSchema) })
 
   const mutation = useMutation({
+    onError: (error) => {
+      if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
+    },
     mutationFn: registerUser,
     onSuccess: ({ token, user }) => {
       setSession(token, user)
@@ -52,7 +58,9 @@ export const RegisterPage = () => {
         className="space-y-3"
         noValidate
       >
-        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+        {mutation.isError && !isConflictError(mutation.error) && (
+          <Alert message={getErrorMessage(mutation.error)} />
+        )}
         <Input
           label="Name"
           autoComplete="name"
@@ -70,6 +78,7 @@ export const RegisterPage = () => {
           label="Password"
           type="password"
           autoComplete="new-password"
+          hint="Use at least 8 characters"
           error={errors.password?.message}
           {...register('password')}
         />
