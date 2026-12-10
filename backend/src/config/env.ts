@@ -1,0 +1,16 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(4000),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(8),
+  JWT_EXPIRES_IN: z.string().default('7d'),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
+  ADMIN_EMAIL: z.string().default('admin@bookexchange.dev'),
+  ADMIN_PASSWORD: z.string().default('Admin12345'),
+  BREVO_API_KEY: z.string().optional(),
+  MAIL_FROM: z.string().default('Book Exchange <no-reply@localhost>')
+});
+
+export const env = envSchema.parse(process.env);
