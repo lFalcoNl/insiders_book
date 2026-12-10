@@ -1,1 +1,17 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './styles/liquid-glass.css';
+
+@theme inline {
+  --font-sans: var(--font);
+  --color-canvas: var(--background);
+  --color-surface: var(--row);
+  --color-label: var(--label);
+  --color-muted: var(--label-secondary);
+  --color-separator: var(--separator);
+  --color-fill: var(--fill);
+  --color-accent: var(--blue);
+  --color-danger: var(--red);
+  --color-success: var(--green);
+  --radius-group: 12px;
+  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+}

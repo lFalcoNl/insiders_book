@@ -11,7 +11,11 @@ export type CreateBookPayload = {
 export const getMyBooks = async (): Promise<Book[]> =>
   (await apiClient.get<Book[]>('/me/books')).data
 
-export const createBook = async ({ image, imageUrl, ...fields }: CreateBookPayload): Promise<Book> => {
+export const createBook = async ({
+  image,
+  imageUrl,
+  ...fields
+}: CreateBookPayload): Promise<Book> => {
   const formData = new FormData()
   Object.entries(fields).forEach(([key, value]) => formData.append(key, value))
   if (image) {

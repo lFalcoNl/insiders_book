@@ -44,16 +44,23 @@ export const LoginPage = () => {
       subtitle="Log in to manage your books and exchanges"
       footer={
         <>
-          New here?{' '}
-          <Link to="/register" className="font-medium text-emerald-800 hover:underline">
-            Create an account
-          </Link>
+          New here? <Link to="/register">Create an account</Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4" noValidate>
+      <form
+        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        className="space-y-3"
+        noValidate
+      >
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
-        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
         <Input
           label="Password"
           type="password"
@@ -61,7 +68,7 @@ export const LoginPage = () => {
           error={errors.password?.message}
           {...register('password')}
         />
-        <Button type="submit" loading={mutation.isPending} className="w-full">
+        <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
           Log in
         </Button>
       </form>
