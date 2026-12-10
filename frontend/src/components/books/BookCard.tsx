@@ -15,7 +15,12 @@ export const BookCard = ({ book, actions, linkTo }: BookCardProps) => {
   )
 
   return (
-    <article data-glass-content className="flex flex-col overflow-hidden rounded-group bg-surface">
+    <article
+      data-glass-content
+      className={`flex flex-col overflow-hidden rounded-group bg-surface transition duration-300 ease-move ${
+        linkTo ? 'hover:-translate-y-0.5 hover:shadow-lg' : ''
+      }`}
+    >
       {linkTo ? <Link to={linkTo}>{cover}</Link> : cover}
       <div className="flex flex-1 flex-col gap-1 p-4">
         <h3 className="line-clamp-2 font-semibold text-label">{book.title}</h3>

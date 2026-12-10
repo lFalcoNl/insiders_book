@@ -7,6 +7,7 @@ import { BookCover } from '../components/books/BookCover'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import { RequestExchange } from '../components/books/RequestExchange'
 import { Button } from '../components/ui/Button'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 
 export const BookDetailsPage = () => {
@@ -23,6 +24,8 @@ export const BookDetailsPage = () => {
     queryKey: ['books', 'details', id],
     queryFn: () => getBook(id),
   })
+
+  usePageTitle(book?.title)
 
   return (
     <section>

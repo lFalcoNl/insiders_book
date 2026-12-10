@@ -10,6 +10,7 @@ import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { ImageSourceField, type ImageSource } from '../components/ui/ImageSourceField'
 import { Input } from '../components/ui/Input'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 import type { Profile } from '../types'
 
@@ -84,6 +85,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
 }
 
 export const ProfilePage = () => {
+  usePageTitle('Profile')
   const {
     data: profile,
     isPending,

@@ -3,11 +3,14 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getBooks } from '../api/books'
 import { BookCard } from '../components/books/BookCard'
+import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { Pagination } from '../components/ui/Pagination'
 import { SearchInput } from '../components/ui/SearchInput'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 export const BooksPage = () => {
+  usePageTitle('Books')
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('search') ?? ''
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
@@ -46,7 +49,7 @@ export const BooksPage = () => {
         </div>
       </div>
 
-      {isPending && <p className="text-muted">Loading books...</p>}
+      {isPending && <BookGridSkeleton />}
       {isError && <p className="text-danger">Could not load books. Try again later.</p>}
 
       {data && data.items.length === 0 && (
