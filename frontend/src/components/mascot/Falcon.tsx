@@ -18,6 +18,7 @@ type LayerProps = {
   shadow?: string
   rachis: string
   stripe?: string
+  tip?: string
   amplitude: number
   phase: number
 }
@@ -40,9 +41,9 @@ const FLUTTER: Pose[] = [
 const FLAP: Pose[] = [UPSTROKE, DOWNSTROKE, { arm: 6, hand: 10, fan: -0.2 }, REST]
 
 const SPRINGS: Record<PoseKey, { stiffness: number; damping: number }> = {
-  arm: { stiffness: 300, damping: 15 },
-  hand: { stiffness: 210, damping: 12 },
-  fan: { stiffness: 170, damping: 13 },
+  arm: { stiffness: 260, damping: 18 },
+  hand: { stiffness: 190, damping: 15 },
+  fan: { stiffness: 150, damping: 15 },
 }
 
 const MAX_LOOK = 6
@@ -110,7 +111,17 @@ const HOOD_SCALLOPS = [62, 80, 98, 116].flatMap((y, row) =>
   Array.from({ length: 7 }, (_, index) => ({ x: 180 + index * 20 + (row % 2) * 10, y })),
 )
 
-function Layer({ feathers, kind, fill, shadow, rachis, stripe, amplitude, phase }: LayerProps) {
+function Layer({
+  feathers,
+  kind,
+  fill,
+  shadow,
+  rachis,
+  stripe,
+  tip,
+  amplitude,
+  phase,
+}: LayerProps) {
   const mean = feathers.reduce((sum, feather) => sum + feather.angle, 0) / feathers.length
 
   const render = (isShadow: boolean) =>
@@ -129,7 +140,14 @@ function Layer({ feathers, kind, fill, shadow, rachis, stripe, amplitude, phase 
             <g
               transform={`translate(${feather.x} ${feather.y}) rotate(${feather.angle}) scale(${feather.sx} ${feather.sy})`}
             >
-              <use href={`#falcon-${kind}`} fill={isShadow ? shadow : fill} />
+              <use
+                href={`#falcon-${kind}`}
+                fill={isShadow ? shadow : fill}
+                stroke={isShadow ? 'none' : '#34495F'}
+                strokeWidth={isShadow ? 0 : 1.4}
+                strokeLinejoin="round"
+              />
+              {!isShadow && tip && <use href={`#falcon-${kind}-tip`} fill={tip} />}
               {!isShadow && <use href={`#falcon-${kind}-rachis`} stroke={rachis} />}
               {!isShadow && stripe && <use href="#falcon-stripe" fill={stripe} />}
             </g>
@@ -146,6 +164,16 @@ function Layer({ feathers, kind, fill, shadow, rachis, stripe, amplitude, phase 
   )
 }
 
+const SHOULDER_SCALLOPS = [
+  [160, 204],
+  [176, 202],
+  [152, 218],
+  [168, 216],
+  [184, 214],
+  [162, 230],
+  [178, 228],
+]
+
 function Wing({ phase }: { phase: number }) {
   return (
     <g className="falcon__arm">
@@ -157,6 +185,7 @@ function Wing({ phase }: { phase: number }) {
           shadow="#3E5570"
           rachis="#4F6B8A"
           stripe="#4F6B8A"
+          tip="#6F88A4"
           amplitude={1.2}
           phase={phase}
         />
@@ -214,20 +243,60 @@ function Wing({ phase }: { phase: number }) {
         <ellipse cx="162" cy="185" rx="20" ry="3.5" fill="#8FA6BF" transform="rotate(51 162 185)" />
         <ellipse cx="174" cy="217" rx="28" ry="24" fill="#3E5570" transform="rotate(-20 174 217)" />
         <ellipse cx="172" cy="213" rx="28" ry="24" fill="#4F6B8A" transform="rotate(-20 172 213)" />
+        <g fill="#6F88A4" opacity="0.7">
+          {SHOULDER_SCALLOPS.map(([x, y]) => (
+            <use key={`${x}-${y}`} href="#falcon-scallop" x={x} y={y} />
+          ))}
+        </g>
       </g>
+    </g>
+  )
+}
+
+function Foot({ x }: { x: number }) {
+  return (
+    <g transform={`translate(${x} 318)`}>
+      {[-11, 0, 11].map((dx) => (
+        <g key={dx} transform={`translate(${dx} 0) rotate(${dx * 0.9})`}>
+          <rect x="-5" y="2" width="10" height="20" rx="5" fill="#E6A800" />
+          <rect x="-5" y="0" width="10" height="19" rx="5" fill="#FFC21A" />
+          <path d="M-3 7H3M-3 12H3" stroke="#E6A800" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M-3.5 18Q0 28 4.5 21Q2 22 -3.5 18Z" fill="#1E2228" />
+        </g>
+      ))}
     </g>
   )
 }
 
 function Eye({ cx }: { cx: number }) {
   return (
-    <g className="falcon__eye">
-      <circle cx={cx} cy="118" r="24" fill="#FFC21A" />
-      <g className="falcon__iris">
-        <circle cx={cx} cy="118" r="15.5" fill="#1E2228" />
-        <circle cx={cx - 5.5} cy="112.5" r="5.2" fill="#fff" />
-        <circle cx={cx + 5.5} cy="123" r="2.6" fill="#fff" />
+    <g>
+      <circle cx={cx} cy="118" r="27" fill="#14181D" />
+      <g className="falcon__eye">
+        <circle cx={cx} cy="118" r="24" fill="#FFC21A" />
+        <circle
+          cx={cx}
+          cy="118"
+          r="20"
+          fill="none"
+          stroke="#E6A800"
+          strokeWidth="1.5"
+          opacity="0.6"
+        />
+        <g className="falcon__iris">
+          <circle cx={cx} cy="118" r="15.5" fill="#1E2228" />
+          <circle cx={cx - 5.5} cy="112.5" r="5.2" fill="#fff" />
+          <circle cx={cx + 5.5} cy="123" r="2.6" fill="#fff" />
+        </g>
       </g>
+      <path
+        className="falcon__lid"
+        d={`M${cx - 18} 116Q${cx} 132 ${cx + 18} 116`}
+        fill="none"
+        stroke="#FFC21A"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
     </g>
   )
 }
@@ -240,6 +309,7 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
   const modeRef = useRef(mode)
   const isFirstRef = useRef(true)
   const isBusyRef = useRef(false)
+  const shutRef = useRef(0)
 
   const setVar = useCallback((name: string, value: number) => {
     svgRef.current?.style.setProperty(`--${name}`, String(value))
@@ -292,13 +362,27 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
     const isPassword = mode === 'password'
     const delay = isFirstRef.current ? 250 : 0
 
+    let shutting: ReturnType<typeof animate> | undefined
+
     const timer = window.setTimeout(() => {
       isFirstRef.current = false
       moveTo(isPassword ? HIDE : REST)
+      shutting = animate(shutRef.current, isPassword ? 1 : 0, {
+        duration: reduceMotion ? 0 : isPassword ? 0.28 : 0.4,
+        delay: isPassword && !reduceMotion ? 0.12 : 0,
+        ease: [0.22, 1, 0.36, 1],
+        onUpdate: (value) => {
+          shutRef.current = value
+          setVar('shut', value)
+        },
+      })
     }, delay)
 
-    return () => window.clearTimeout(timer)
-  }, [mode, moveTo])
+    return () => {
+      window.clearTimeout(timer)
+      shutting?.stop()
+    }
+  }, [mode, moveTo, reduceMotion, setVar])
 
   useEffect(() => stopWings, [stopWings])
 
@@ -469,6 +553,14 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
       <defs>
         <path id="falcon-long" d="M0 0C-12 -10 -15 -70 -3 -112Q2 -128 6 -108C15 -68 11 -12 0 0Z" />
         <path
+          id="falcon-long-tip"
+          d="M-9.6 -88C-8 -100 -6 -108 -3 -112Q2 -128 6 -108C7.6 -101 8.6 -94 9 -88Q0 -84 -9.6 -88Z"
+        />
+        <path
+          id="falcon-blunt-tip"
+          d="M-17.4 -80C-16 -90 -15 -93 -13 -96C-8 -118 8 -118 13 -96C15 -93 16 -90 17.4 -80Q0 -74 -17.4 -80Z"
+        />
+        <path
           id="falcon-long-rachis"
           d="M0 -4Q2 -50 2 -98"
           fill="none"
@@ -511,14 +603,6 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
       </defs>
 
       <g className="falcon__all">
-        {[218, 262].map((x) => (
-          <g key={x} transform={`translate(${x} 336)`}>
-            <rect x="-17" y="3" width="34" height="15" rx="7.5" fill="#E6A800" />
-            <rect x="-17" y="0" width="34" height="15" rx="7.5" fill="#FFC21A" />
-            <path d="M-6 4V14M6 4V14" stroke="#E6A800" strokeWidth="2.5" strokeLinecap="round" />
-          </g>
-        ))}
-
         <g className="falcon__body">
           <g className="falcon__lift">
             <ellipse cx="240" cy="262" rx="80" ry="80" fill="#4F6B8A" />
@@ -547,6 +631,15 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
               fill="#fff"
             />
             <path d="M184 78Q214 46 262 58Q222 56 192 92Z" fill="#3E5570" />
+            <ellipse
+              cx="214"
+              cy="70"
+              rx="28"
+              ry="9"
+              fill="#fff"
+              opacity="0.08"
+              transform="rotate(-24 214 70)"
+            />
 
             <g clipPath="url(#falcon-head)" fill="#1E2228">
               <path d="M186 134C186 152 192 172 204 192C214 178 222 162 222 146L222 134Z" />
@@ -565,12 +658,14 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
               fill="#E6A800"
             />
             <path
-              d="M229 144H251C252 158 247 170 240 178C233 170 228 158 229 144Z"
+              d="M229 144H251C252 154 247 162 240 168C233 162 228 154 229 144Z"
               fill="#5E6B7D"
             />
-            <path d="M238 146C237 156 238 166 240 172C242 166 243 156 242 146Z" fill="#8FA6BF" />
+            <path d="M238 146C237 152 238 158 240 162C242 158 243 152 242 146Z" fill="#8FA6BF" />
+            <circle cx="233.5" cy="135" r="2.2" fill="#B98500" />
+            <circle cx="246.5" cy="135" r="2.2" fill="#B98500" />
             <path
-              d="M233 168C235 176 245 176 247 168C246 177 242 183 240 184C238 183 234 177 233 168Z"
+              d="M234 160C236 166 244 166 246 160C245 167 242 172 240 173C238 172 235 167 234 160Z"
               fill="#3E5570"
             />
 
@@ -580,6 +675,8 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
             <Wing phase={0} />
           </g>
         </g>
+        <Foot x={218} />
+        <Foot x={262} />
       </g>
     </svg>
   )

@@ -67,8 +67,8 @@ export const BooksPage = () => {
             isPlaceholderData ? 'opacity-60' : ''
           }`}
         >
-          {data.items.map((book) => (
-            <BookCard key={book.id} book={book} linkTo={`/books/${book.id}`} />
+          {data.items.map((book, index) => (
+            <BookCard key={book.id} index={index} book={book} linkTo={`/books/${book.id}`} />
           ))}
         </div>
       )}

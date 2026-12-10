@@ -370,6 +370,27 @@ input:-webkit-autofill:focus {
   }
 }
 
+.modal[open] {
+  animation: modal-in 420ms var(--ease-move) both;
+}
+
+.modal[open]::backdrop {
+  animation: modal-backdrop-in 300ms ease-out both;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .falcon {
   align-self: center;
   width: 220px;
@@ -391,7 +412,7 @@ input:-webkit-autofill:focus {
 
 .falcon__idle {
   transform-origin: 178px 214px;
-  animation: falcon-wing-idle 5.2s ease-in-out infinite;
+  animation: falcon-wing-idle 4.2s ease-in-out infinite;
   animation-delay: var(--sway-delay, 0s);
 }
 
@@ -410,10 +431,10 @@ input:-webkit-autofill:focus {
 @keyframes falcon-wing-idle {
   0%,
   100% {
-    transform: rotate(-1deg);
+    transform: rotate(-1.2deg);
   }
   50% {
-    transform: rotate(1deg);
+    transform: rotate(1.6deg);
   }
 }
 
@@ -455,7 +476,11 @@ input:-webkit-autofill:focus {
 .falcon__eye {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scaleY(calc(1 - 0.92 * var(--blink, 0)));
+  transform: scaleY(calc(1 - 0.92 * max(var(--blink, 0), var(--shut, 0))));
+}
+
+.falcon__lid {
+  opacity: var(--shut, 0);
 }
 
 .falcon__all {
@@ -469,6 +494,8 @@ input:-webkit-autofill:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .modal[open],
+  .modal[open]::backdrop,
   .falcon__all,
   .falcon__body,
   .falcon__idle,
