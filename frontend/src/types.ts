@@ -13,3 +13,12 @@ export type AuthResponse = {
   token: string
   user: User
 }
+
+export type Book = {
+  id: string
+  title: string
+  author: string
+  imageUrl: string | null
+  createdAt: string
+  ownerId: string
+}
