@@ -10,22 +10,25 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? props.name
 
     return (
-      <div className="space-y-1.5">
-        <label htmlFor={inputId} className="block text-sm font-medium text-stone-700">
-          {label}
-        </label>
-        <input
-          ref={ref}
-          id={inputId}
-          aria-invalid={Boolean(error)}
-          className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:ring-2 ${
+      <div>
+        <label
+          htmlFor={inputId}
+          className={`block rounded-group bg-surface px-4 pt-2 pb-1.5 transition focus-within:ring-2 ${
             error
-              ? 'border-red-400 focus:ring-red-200'
-              : 'border-stone-300 focus:border-emerald-600 focus:ring-emerald-100'
-          } ${className}`}
-          {...props}
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+              ? 'ring-2 ring-danger/50 focus-within:ring-danger/60'
+              : 'focus-within:ring-accent/40'
+          }`}
+        >
+          <span className="block text-[13px] leading-[18px] text-muted">{label}</span>
+          <input
+            ref={ref}
+            id={inputId}
+            aria-invalid={Boolean(error)}
+            className={`w-full bg-transparent py-0.5 text-[17px] leading-[22px] text-label outline-none placeholder:text-muted/60 ${className}`}
+            {...props}
+          />
+        </label>
+        {error && <p className="px-4 pt-1.5 text-[13px] leading-[18px] text-danger">{error}</p>}
       </div>
     )
   },
