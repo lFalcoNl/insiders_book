@@ -1,6 +1,6 @@
 import { getErrorMessage } from '../../api/errors'
-import Owl from '../mascot/Owl'
 import { Button } from './Button'
+import { AlertIcon } from './Icons'
 
 type ErrorStateProps = {
   title: string
@@ -15,8 +15,10 @@ export const ErrorState = ({ title, error, onRetry, isRetrying = false }: ErrorS
     data-glass-content
     className="flex flex-col items-center rounded-md bg-surface px-4 py-12 text-center"
   >
-    <Owl mode="idle" progress={0} />
-    <p className="mt-2 text-title font-semibold">{title}</p>
+    <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-danger/10 text-danger">
+      <AlertIcon className="size-7!" />
+    </span>
+    <p className="text-title font-semibold">{title}</p>
     <p className="mt-1 mb-6 max-w-sm text-subhead text-muted">{getErrorMessage(error)}</p>
     <Button variant="secondary" loading={isRetrying} onClick={onRetry}>
       Try again

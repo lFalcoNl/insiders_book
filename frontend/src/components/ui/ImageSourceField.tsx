@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FieldError, UseFormRegisterReturn } from 'react-hook-form'
+import { checkImage, IMAGE_TYPES, shrinkImage } from '../../lib/image'
 import { Input } from './Input'
 
 export type ImageSource = 'url' | 'file'
@@ -25,6 +26,22 @@ export const ImageSourceField = ({
   onFileChange,
 }: ImageSourceFieldProps) => {
   const [source, setSource] = useState<ImageSource>('url')
+  const [fileError, setFileError] = useState<string | null>(null)
+
+  const pickFile = async (picked: File | null) => {
+    if (!picked) {
+      setFileError(null)
+      onFileChange(null)
+      return
+    }
+    const problem = checkImage(picked)
+    setFileError(problem)
+    if (problem) {
+      onFileChange(null)
+      return
+    }
+    onFileChange(await shrinkImage(picked).catch(() => picked))
+  }
 
   const selectSource = (next: ImageSource) => {
     setSource(next)
@@ -61,12 +78,18 @@ export const ImageSourceField = ({
           {...urlRegistration}
         />
       ) : (
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-          className="block w-full text-subhead text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-subhead file:font-semibold file:text-accent"
-        />
+        <div className="space-y-1">
+          <input
+            type="file"
+            accept={IMAGE_TYPES.join(',')}
+            aria-invalid={fileError ? true : undefined}
+            onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
+            className="block w-full text-subhead text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-subhead file:font-semibold file:text-accent"
+          />
+          <p className={`px-1 text-footnote ${fileError ? 'text-danger' : 'text-muted'}`}>
+            {fileError ?? 'JPEG, PNG or WebP, up to 5 MB'}
+          </p>
+        </div>
       )}
     </div>
   )

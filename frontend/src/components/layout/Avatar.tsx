@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 type AvatarProps = {
   name: string
   avatarUrl: string | null
@@ -24,9 +26,16 @@ const OwlHead = () => (
   </svg>
 )
 
-export const Avatar = ({ name, avatarUrl, className = 'size-8' }: AvatarProps) =>
-  avatarUrl ? (
-    <img src={avatarUrl} alt={name} className={`rounded-full object-cover ${className}`} />
+export const Avatar = ({ name, avatarUrl, className = 'size-8' }: AvatarProps) => {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+
+  return avatarUrl && failedUrl !== avatarUrl ? (
+    <img
+      src={avatarUrl}
+      alt={name}
+      onError={() => setFailedUrl(avatarUrl)}
+      className={`rounded-full object-cover ${className}`}
+    />
   ) : (
     <span
       role="img"
@@ -36,3 +45,4 @@ export const Avatar = ({ name, avatarUrl, className = 'size-8' }: AvatarProps) =
       <OwlHead />
     </span>
   )
+}

@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonStyles'
+import { FeatherLoader } from './FeatherLoader'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
@@ -26,7 +27,7 @@ export const Button = ({
     className={`${buttonClasses({ variant, size, fullWidth })} ${className}`}
     {...props}
   >
-    {loading && <span className="spinner" aria-hidden="true" />}
+    {loading && <FeatherLoader />}
     {children}
   </button>
 )

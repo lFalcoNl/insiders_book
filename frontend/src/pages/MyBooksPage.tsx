@@ -53,7 +53,9 @@ export const MyBooksPage = () => {
           data-glass-content
           className="flex flex-col items-center rounded-md bg-surface px-4 py-12 text-center"
         >
-          <Owl mode="idle" progress={0} />
+          <div className="[&_.owl]:w-28">
+            <Owl mode="idle" progress={0} />
+          </div>
           <p className="mt-2 text-title font-semibold">You have no books yet</p>
           <p className="mt-1 mb-6 text-subhead text-muted">
             Add your first book so others can request an exchange

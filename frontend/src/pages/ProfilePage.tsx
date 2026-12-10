@@ -18,6 +18,7 @@ import type { Profile } from '../types'
 import { toast } from '../store/toast'
 import { formatDate } from '../lib/format'
 import { ErrorState } from '../components/ui/ErrorState'
+import { ProfileSkeleton } from '../components/ui/Skeletons'
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -45,7 +46,8 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<ProfileForm>({
     mode: 'onTouched',
     resolver: zodResolver(profileSchema),
@@ -59,6 +61,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     mutationFn: updateProfile,
     onSuccess: async (user) => {
       setUser(user)
+      reset({ name: user.name, email: user.email, avatarUrl: '' })
       await queryClient.invalidateQueries({ queryKey: ['profile'] })
       toast.success('Profile saved')
     },
@@ -86,7 +89,12 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
         onSourceChange={setSource}
         onFileChange={setFile}
       />
-      <Button type="submit" loading={mutation.isPending} className="mt-2">
+      <Button
+        type="submit"
+        loading={mutation.isPending}
+        disabled={!isDirty && !(source === 'file' && file)}
+        className="mt-2"
+      >
         Save changes
       </Button>
     </form>
@@ -104,7 +112,7 @@ export const ProfilePage = () => {
     isRefetching,
   } = useQuery({ queryKey: ['profile'], queryFn: getProfile })
 
-  if (isPending) return <p className="text-muted">Loading profile...</p>
+  if (isPending) return <ProfileSkeleton />
   if (isError) {
     return (
       <ErrorState

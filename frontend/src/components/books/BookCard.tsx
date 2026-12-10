@@ -14,7 +14,12 @@ type BookCardProps = {
 
 export const BookCard = ({ book, actions, linkTo, index = 0 }: BookCardProps) => {
   const cover = (
-    <BookCover title={book.title} imageUrl={book.imageUrl} className="aspect-3/4 w-full" />
+    <BookCover
+      title={book.title}
+      imageUrl={book.imageUrl}
+      size="card"
+      className="aspect-3/4 w-full"
+    />
   )
 
   return (

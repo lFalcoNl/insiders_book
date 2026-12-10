@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import Owl from '../mascot/Owl'
+import { AlertIcon } from '../ui/Icons'
 import { Button } from '../ui/Button'
 
 type ErrorBoundaryProps = {
@@ -28,8 +28,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     return (
       <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center font-sans">
-        <Owl mode="idle" progress={0} />
-        <h1 className="mt-2 text-title-2 font-bold tracking-tight">Something went wrong</h1>
+        <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-danger/10 text-danger">
+          <AlertIcon className="size-7!" />
+        </span>
+        <h1 className="text-title-2 font-bold tracking-tight">Something went wrong</h1>
         <p className="mt-1 mb-6 text-subhead text-muted">Reload the page to try again</p>
         <Button onClick={() => window.location.reload()}>Reload page</Button>
       </main>

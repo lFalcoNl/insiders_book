@@ -8,6 +8,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 import type { AdminUser } from '../types'
 import { ErrorState } from '../components/ui/ErrorState'
+import { UserListSkeleton } from '../components/ui/Skeletons'
 
 type Dialog =
   { type: 'add' } | { type: 'edit'; user: AdminUser } | { type: 'delete'; user: AdminUser }
@@ -37,7 +38,7 @@ export const AdminPage = () => {
         <Button onClick={() => setDialog({ type: 'add' })}>Add user</Button>
       </div>
 
-      {isPending && <p className="text-muted">Loading users...</p>}
+      {isPending && <UserListSkeleton />}
       {isError && (
         <ErrorState
           title="Could not load users"
