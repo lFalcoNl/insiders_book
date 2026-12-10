@@ -133,9 +133,7 @@ input:-webkit-autofill:focus {
     background-color 350ms var(--ease-standard),
     box-shadow 350ms var(--ease-standard),
     -webkit-backdrop-filter 350ms var(--ease-standard),
-    backdrop-filter 350ms var(--ease-standard),
-    --mx 350ms var(--ease-standard),
-    --my 350ms var(--ease-standard);
+    backdrop-filter 350ms var(--ease-standard);
 }
 
 .glass[data-over='content'] {
@@ -157,7 +155,7 @@ input:-webkit-autofill:focus {
 
 .glass:not([data-glow='on'])::after {
   opacity: 0;
-  transition: opacity 280ms linear 300ms;
+  transition: opacity 220ms linear;
 }
 
 .glass::after {
@@ -257,6 +255,13 @@ input:-webkit-autofill:focus {
   position: relative;
   width: 18px;
   height: 18px;
+}
+
+.theme-toggle__text {
+  position: relative;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .theme-toggle__thumb {
@@ -510,4 +515,10 @@ input:-webkit-autofill:focus {
     animation-duration: 2400ms;
     animation-delay: calc(2400ms * var(--i) / var(--n) - 2400ms);
   }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-standard);
 }

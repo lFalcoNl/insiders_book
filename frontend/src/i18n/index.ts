@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 import { uk } from './uk'
 
@@ -28,8 +29,16 @@ export const useLocaleStore = create<LocaleState>((set) => ({
     } catch {
       return
     } finally {
-      document.documentElement.lang = locale
-      set({ locale })
+      const apply = () => {
+        document.documentElement.lang = locale
+        flushSync(() => set({ locale }))
+      }
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (document.startViewTransition && !reduceMotion) {
+        document.startViewTransition(apply)
+      } else {
+        apply()
+      }
     }
   },
 }))

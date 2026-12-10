@@ -9,7 +9,6 @@ import { emailSchema, newPasswordSchema } from '../../lib/validation'
 import { getErrorMessage, isConflictError } from '../../api/errors'
 import { createUser, updateUser } from '../../api/users'
 import type { AdminUser } from '../../types'
-import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Modal } from '../ui/Modal'
@@ -59,6 +58,7 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
   } = form
 
   const mutation = useMutation({
+    meta: { handlesConflict: true },
     onError: (error) => {
       if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
     },
@@ -81,9 +81,6 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
         className="space-y-3"
         noValidate
       >
-        {mutation.isError && !isConflictError(mutation.error) && (
-          <Alert message={getErrorMessage(mutation.error)} />
-        )}
         <Input
           label={t('Name')}
           error={errors.name?.message}

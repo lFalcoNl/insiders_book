@@ -9,7 +9,6 @@ import { emailSchema } from '../lib/validation'
 import { getErrorMessage, isConflictError } from '../api/errors'
 import { getProfile, updateProfile } from '../api/profile'
 import { Avatar } from '../components/layout/Avatar'
-import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { ImageSourceField, type ImageSource } from '../components/ui/ImageSourceField'
 import { Input } from '../components/ui/Input'
@@ -56,6 +55,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
   })
 
   const mutation = useMutation({
+    meta: { handlesConflict: true },
     onError: (error) => {
       if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
     },
@@ -78,9 +78,6 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
 
   return (
     <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-3" noValidate>
-      {mutation.isError && !isConflictError(mutation.error) && (
-        <Alert message={getErrorMessage(mutation.error)} />
-      )}
       <Input label={t('Name')} error={errors.name?.message} {...register('name')} />
       <Input label={t('Email')} type="email" error={errors.email?.message} {...register('email')} />
       <ImageSourceField

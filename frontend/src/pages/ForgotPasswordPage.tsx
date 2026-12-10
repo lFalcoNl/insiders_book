@@ -6,9 +6,7 @@ import { z } from 'zod'
 import { useShake } from '../hooks/useShake'
 import { emailSchema } from '../lib/validation'
 import { requestPasswordReset } from '../api/auth'
-import { getErrorMessage } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
-import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -49,7 +47,6 @@ export const ForgotPasswordPage = () => {
           className="space-y-3"
           noValidate
         >
-          {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
           <Input
             label={t('Email')}
             type="email"

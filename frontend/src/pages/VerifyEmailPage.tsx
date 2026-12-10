@@ -28,6 +28,7 @@ export const VerifyEmailPage = () => {
   const [secondsLeft, setSecondsLeft] = useCountdown(RESEND_SECONDS)
 
   const verification = useMutation({
+    meta: { inlineError: true },
     mutationFn: verifyEmail,
     onSuccess: ({ token, user }) => {
       setSession(token, user)
@@ -44,6 +45,7 @@ export const VerifyEmailPage = () => {
   })
 
   const resend = useMutation({
+    meta: { inlineError: true },
     mutationFn: () => resendVerification(email ?? ''),
     onSuccess: () => {
       verification.reset()

@@ -6,7 +6,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { resetPassword } from '../api/auth'
-import { getErrorMessage } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
@@ -74,7 +73,6 @@ export const ResetPasswordPage = () => {
           className="space-y-3"
           noValidate
         >
-          {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
           <div>
             <Input
               label={t('New password')}

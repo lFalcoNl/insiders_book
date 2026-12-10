@@ -1,7 +1,8 @@
-import { LocaleRoot } from './i18n/LocaleRoot'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useLocaleStore } from './i18n'
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { isRetryableError } from './api/errors'
+import { getErrorCode, getErrorMessage, isConflictError, isRetryableError } from './api/errors'
+import { toast } from './store/toast'
 import { AdminPage } from './pages/AdminPage'
 import { AppLayout } from './components/layout/AppLayout'
 import { ErrorBoundary } from './components/layout/ErrorBoundary'
@@ -20,6 +21,15 @@ import { Toaster } from './components/ui/Toaster'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
 const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      const { meta } = mutation.options
+      if (meta?.inlineError) return
+      if (meta?.handlesConflict && isConflictError(error)) return
+      if (getErrorCode(error) === 'EMAIL_NOT_VERIFIED') return
+      toast.error(getErrorMessage(error))
+    },
+  }),
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => failureCount < 2 && isRetryableError(error),
@@ -29,10 +39,12 @@ const queryClient = new QueryClient({
   },
 })
 
-const App = () => (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <LocaleRoot>
+const App = () => {
+  useLocaleStore((state) => state.locale)
+
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Navigate to="/books" replace />} />
@@ -58,9 +70,9 @@ const App = () => (
           </Routes>
           <Toaster />
         </BrowserRouter>
-      </LocaleRoot>
-    </QueryClientProvider>
-  </ErrorBoundary>
-)
+      </QueryClientProvider>
+    </ErrorBoundary>
+  )
+}
 
 export default App
