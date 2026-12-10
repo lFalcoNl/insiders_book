@@ -15,52 +15,52 @@ const demoOwners: DemoOwner[] = [
     name: 'Tester1',
     email: 'tester1@example.com',
     books: [
-      { title: 'Kobzar', author: 'Taras Shevchenko', coverId: 6826629 },
-      { title: 'On Sunday Morning She Gathered Herbs', author: 'Olha Kobylianska', coverId: 3038078 },
-      { title: 'The City', author: 'Valerian Pidmohylny', coverId: 12648742 },
-      { title: 'Amadoka', author: 'Sofia Andrukhovych', coverId: 15224920 },
-      { title: 'Carbide', author: 'Andriy Lyubka', coverId: 13563349 }
+      { title: 'Кобзар', author: 'Тарас Шевченко', coverId: 6826629 },
+      { title: 'В неділю рано зілля копала', author: 'Ольга Кобилянська', coverId: 3038078 },
+      { title: 'Місто', author: 'Валер’ян Підмогильний', coverId: 12648742 },
+      { title: 'Амадока', author: 'Софія Андрухович', coverId: 15224920 },
+      { title: 'Карбід', author: 'Андрій Любка', coverId: 13563349 }
     ]
   },
   {
     name: 'Tester2',
     email: 'tester2@example.com',
     books: [
-      { title: 'Haidamaky', author: 'Taras Shevchenko', coverId: 11877994 },
-      { title: 'Sweet Darusya', author: 'Maria Matios', coverId: 12707180 },
-      { title: 'Tiger Trappers', author: 'Ivan Bahrianyi', coverId: 12648826 },
-      { title: 'The Orphanage', author: 'Serhiy Zhadan', coverId: 10710124 },
-      { title: 'Forgottenness', author: 'Tanja Maljartschuk', coverId: 14621678 }
+      { title: 'Гайдамаки', author: 'Тарас Шевченко', coverId: 11877994 },
+      { title: 'Солодка Даруся', author: 'Марія Матіос', coverId: 12707180 },
+      { title: 'Тигролови', author: 'Іван Багряний', coverId: 12648826 },
+      { title: 'Інтернат', author: 'Сергій Жадан', coverId: 10710124 },
+      { title: 'Забуття', author: 'Таня Малярчук', coverId: 14621678 }
     ]
   },
   {
     name: 'Tester3',
     email: 'tester3@example.com',
     books: [
-      { title: 'The Forest Song', author: 'Lesya Ukrainka', coverId: 13270722 },
-      { title: 'Zakhar Berkut', author: 'Ivan Franko', coverId: 6071630 },
-      { title: 'I (Romanticism)', author: 'Mykola Khvylovy', coverId: 12504229 },
-      { title: 'Mesopotamia', author: 'Serhiy Zhadan', coverId: 15245106 }
+      { title: 'Лісова пісня', author: 'Леся Українка', coverId: 13270722 },
+      { title: 'Захар Беркут', author: 'Іван Франко', coverId: 6071630 },
+      { title: 'Я (Романтика)', author: 'Микола Хвильовий', coverId: 12504229 },
+      { title: 'Месопотамія', author: 'Сергій Жадан', coverId: 15245106 }
     ]
   },
   {
     name: 'Tester4',
     email: 'tester4@example.com',
     books: [
-      { title: 'Cassandra', author: 'Lesya Ukrainka', coverId: 13871704 },
-      { title: 'Fox Mykyta', author: 'Ivan Franko', coverId: 6115957 },
-      { title: 'Black Raven', author: 'Vasyl Shkliar', coverId: 15225338 },
-      { title: 'Depeche Mode', author: 'Serhiy Zhadan', coverId: 12541320 }
+      { title: 'Кассандра', author: 'Леся Українка', coverId: 13871704 },
+      { title: 'Лис Микита', author: 'Іван Франко', coverId: 6115957 },
+      { title: 'Чорний ворон', author: 'Василь Шкляр', coverId: 15225338 },
+      { title: 'Депеш Мод', author: 'Сергій Жадан', coverId: 12541320 }
     ]
   },
   {
     name: 'Tester5',
     email: 'tester5@example.com',
     books: [
-      { title: 'Marusia Churai', author: 'Lina Kostenko', coverId: 12648987 },
-      { title: 'Withered Leaves', author: 'Ivan Franko', coverId: 6114879 },
-      { title: 'The Museum of Abandoned Secrets', author: 'Oksana Zabuzhko', coverId: 7624755 },
-      { title: 'Recreations', author: 'Yuri Andrukhovych', coverId: 2100824 }
+      { title: 'Маруся Чурай', author: 'Ліна Костенко', coverId: 12648987 },
+      { title: 'Зів’яле листя', author: 'Іван Франко', coverId: 6114879 },
+      { title: 'Музей покинутих секретів', author: 'Оксана Забужко', coverId: 7624755 },
+      { title: 'Рекреації', author: 'Юрій Андрухович', coverId: 2100824 }
     ]
   }
 ];
