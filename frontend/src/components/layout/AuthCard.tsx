@@ -1,5 +1,5 @@
 import { LanguageToggle } from '../ui/LanguageToggle'
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Owl from '../mascot/Owl'
 import ThemeToggle from '../ui/ThemeToggle'
 import TypeWriter from '../ui/TypeWriter'
@@ -13,6 +13,7 @@ type AuthCardProps = {
   children: ReactNode
 }
 
+const PEEK_AFTER_IDLE = 700
 const TITLE_DELAY = 300
 const TITLE_SPEED = 45
 const SUBTITLE_SPEED = 25
@@ -37,10 +38,17 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
   const [progress, setProgress] = useState(0)
   const [peekTick, setPeekTick] = useState(0)
 
+  const peekTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(peekTimer.current), [])
+
   const handleInput = (event: FormEvent<HTMLElement>) => {
     const field = event.target as HTMLInputElement
     if (field.name === 'email') setProgress(field.value.length)
-    if (field.type === 'password') setPeekTick((tick) => tick + 1)
+    if (field.type === 'password') {
+      window.clearTimeout(peekTimer.current)
+      peekTimer.current = window.setTimeout(() => setPeekTick((tick) => tick + 1), PEEK_AFTER_IDLE)
+    }
   }
 
   return (
@@ -59,14 +67,11 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
         onFocusCapture={(event) => setMode(modeForElement(fieldFor(event.target)))}
         onClickCapture={(event) => {
           const target = event.target
+          const revealedField =
+            target instanceof Element && target.closest('label button') ? fieldFor(target) : null
+          window.clearTimeout(peekTimer.current)
           requestAnimationFrame(() =>
-            setMode(
-              modeForElement(
-                target instanceof Element && target.closest('label button')
-                  ? fieldFor(target)
-                  : document.activeElement,
-              ),
-            ),
+            setMode(modeForElement(revealedField ?? document.activeElement)),
           )
         }}
         onBlurCapture={(event) => {
