@@ -1,6 +1,6 @@
 import { HttpError } from '../../lib/http-error';
 import { prisma } from '../../lib/prisma';
-import { removeUploadedFile, uploadedFileUrl } from '../../lib/uploads';
+import { removeImage, saveImage, type UploadedImage } from '../../lib/images';
 import type { CreateBookInput, ListBooksQuery } from './book.schema';
 
 export const listUserBooks = (ownerId: string) =>
@@ -51,13 +51,17 @@ export const getBook = async (id: string) => {
   return book;
 };
 
-export const createBook = (ownerId: string, input: CreateBookInput, uploadedFile?: string) =>
+export const createBook = async (
+  ownerId: string,
+  input: CreateBookInput,
+  upload?: UploadedImage
+) =>
   prisma.book.create({
     data: {
       ownerId,
       title: input.title,
       author: input.author,
-      imageUrl: uploadedFile ? uploadedFileUrl(uploadedFile) : input.imageUrl
+      imageUrl: upload ? await saveImage(upload, 'covers') : input.imageUrl
     }
   });
 
@@ -65,7 +69,7 @@ export const updateBook = async (
   bookId: string,
   userId: string,
   input: CreateBookInput,
-  uploadedFile?: string
+  upload?: UploadedImage
 ) => {
   const book = await prisma.book.findUnique({ where: { id: bookId } });
   if (!book) {
@@ -75,13 +79,13 @@ export const updateBook = async (
     throw new HttpError(403, 'You can only edit your own books');
   }
 
-  const imageUrl = uploadedFile ? uploadedFileUrl(uploadedFile) : (input.imageUrl ?? book.imageUrl);
+  const imageUrl = upload ? await saveImage(upload, 'covers') : (input.imageUrl ?? book.imageUrl);
   const updated = await prisma.book.update({
     where: { id: bookId },
     data: { title: input.title, author: input.author, imageUrl }
   });
   if (imageUrl !== book.imageUrl) {
-    await removeUploadedFile(book.imageUrl);
+    await removeImage(book.imageUrl);
   }
   return updated;
 };
@@ -96,5 +100,5 @@ export const deleteBook = async (bookId: string, userId: string, isAdmin: boolea
   }
 
   await prisma.book.delete({ where: { id: bookId } });
-  await removeUploadedFile(book.imageUrl);
+  await removeImage(book.imageUrl);
 };

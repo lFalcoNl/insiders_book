@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import type { Request, Response } from 'express';
 import * as bookService from './book.service';
 import { createBookSchema, listBooksQuerySchema } from './book.schema';
@@ -16,24 +15,14 @@ export const listMyBooks = async (req: Request, res: Response) => {
 };
 
 export const createMyBook = async (req: Request, res: Response) => {
-  const parsed = createBookSchema.safeParse(req.body);
-  if (!parsed.success) {
-    if (req.file) await fs.rm(req.file.path, { force: true });
-    throw parsed.error;
-  }
-  const input = parsed.data;
-  const book = await bookService.createBook(req.user!.id, input, req.file?.filename);
+  const input = createBookSchema.parse(req.body);
+  const book = await bookService.createBook(req.user!.id, input, req.file);
   res.status(201).json(book);
 };
 
 export const updateMyBook = async (req: Request<{ id: string }>, res: Response) => {
-  try {
-    const input = createBookSchema.parse(req.body);
-    res.json(await bookService.updateBook(req.params.id, req.user!.id, input, req.file?.filename));
-  } catch (error) {
-    if (req.file) await fs.rm(req.file.path, { force: true });
-    throw error;
-  }
+  const input = createBookSchema.parse(req.body);
+  res.json(await bookService.updateBook(req.params.id, req.user!.id, input, req.file));
 };
 
 export const deleteBook = async (req: Request<{ id: string }>, res: Response) => {
