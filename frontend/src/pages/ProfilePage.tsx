@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useShake } from '../hooks/useShake'
+import { emailSchema } from '../lib/validation'
 import { getErrorMessage, isConflictError } from '../api/errors'
 import { getProfile, updateProfile } from '../api/profile'
 import { Avatar } from '../components/layout/Avatar'
@@ -16,7 +18,7 @@ import type { Profile } from '../types'
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
-  email: z.email('Enter a valid email'),
+  email: emailSchema,
   avatarUrl: z.union([z.literal(''), z.url('Enter a valid image URL')]),
 })
 
@@ -35,6 +37,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
   const [source, setSource] = useState<ImageSource>('url')
   const [file, setFile] = useState<File | null>(null)
 
+  const [scope, shake] = useShake<HTMLFormElement>()
   const {
     register,
     handleSubmit,
@@ -66,7 +69,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
+    <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-3" noValidate>
       {mutation.isError && !isConflictError(mutation.error) && (
         <Alert message={getErrorMessage(mutation.error)} />
       )}

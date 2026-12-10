@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useShake } from '../../hooks/useShake'
 import { createBook } from '../../api/books'
 import { getErrorMessage } from '../../api/errors'
 import { Alert } from '../ui/Alert'
@@ -28,6 +29,7 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
   const [source, setSource] = useState<ImageSource>('url')
   const [file, setFile] = useState<File | null>(null)
 
+  const [scope, shake] = useShake<HTMLFormElement>()
   const {
     register,
     handleSubmit,
@@ -56,7 +58,7 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
 
   return (
     <Modal title="Add a book" onClose={onClose}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-4" noValidate>
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <Input label="Title" error={errors.title?.message} {...register('title')} />
         <Input label="Author" error={errors.author?.message} {...register('author')} />
