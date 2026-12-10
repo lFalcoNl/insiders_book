@@ -1,0 +1,27 @@
+import type { Book } from '../types'
+import { apiClient } from './client'
+
+export type CreateBookPayload = {
+  title: string
+  author: string
+  imageUrl?: string
+  image?: File
+}
+
+export const getMyBooks = async (): Promise<Book[]> =>
+  (await apiClient.get<Book[]>('/me/books')).data
+
+export const createBook = async ({ image, imageUrl, ...fields }: CreateBookPayload): Promise<Book> => {
+  const formData = new FormData()
+  Object.entries(fields).forEach(([key, value]) => formData.append(key, value))
+  if (image) {
+    formData.append('image', image)
+  } else if (imageUrl) {
+    formData.append('imageUrl', imageUrl)
+  }
+  return (await apiClient.post<Book>('/me/books', formData)).data
+}
+
+export const deleteBook = async (id: string): Promise<void> => {
+  await apiClient.delete(`/me/books/${id}`)
+}
