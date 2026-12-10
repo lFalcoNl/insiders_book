@@ -1,0 +1,70 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
+import { login } from '../api/auth'
+import { getErrorMessage } from '../api/errors'
+import { AuthCard } from '../components/layout/AuthCard'
+import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
+import { Input } from '../components/ui/Input'
+import { useAuthStore } from '../store/auth'
+
+const loginSchema = z.object({
+  email: z.email('Enter a valid email'),
+  password: z.string().min(1, 'Password is required'),
+})
+
+type LoginForm = z.infer<typeof loginSchema>
+
+export const LoginPage = () => {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const setSession = useAuthStore((state) => state.setSession)
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/books'
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
+
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: ({ token, user }) => {
+      setSession(token, user)
+      navigate(redirectTo, { replace: true })
+    },
+  })
+
+  return (
+    <AuthCard
+      title="Welcome back"
+      subtitle="Log in to manage your books and exchanges"
+      footer={
+        <>
+          New here?{' '}
+          <Link to="/register" className="font-medium text-emerald-800 hover:underline">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4" noValidate>
+        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Button type="submit" loading={mutation.isPending} className="w-full">
+          Log in
+        </Button>
+      </form>
+    </AuthCard>
+  )
+}
