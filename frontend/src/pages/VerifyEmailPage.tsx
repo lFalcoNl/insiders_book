@@ -1,0 +1,103 @@
+import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { resendVerification, verifyEmail } from '../api/auth'
+import { getErrorCode, getErrorMessage } from '../api/errors'
+import { AuthCard } from '../components/layout/AuthCard'
+import { Button } from '../components/ui/Button'
+import { CodeInput } from '../components/ui/CodeInput'
+import { FieldMessage } from '../components/ui/FieldMessage'
+import { useCountdown } from '../hooks/useCountdown'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { useShake } from '../hooks/useShake'
+import { useAuthStore } from '../store/auth'
+
+const CODE_LENGTH = 6
+const RESEND_SECONDS = 60
+
+export const VerifyEmailPage = () => {
+  usePageTitle('Confirm email')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const email = (location.state as { email?: string } | null)?.email
+  const setSession = useAuthStore((state) => state.setSession)
+  const [code, setCode] = useState('')
+  const [scope, shake] = useShake<HTMLDivElement>()
+  const [secondsLeft, setSecondsLeft] = useCountdown(RESEND_SECONDS)
+
+  const verification = useMutation({
+    mutationFn: verifyEmail,
+    onSuccess: ({ token, user }) => {
+      setSession(token, user)
+      navigate('/books', { replace: true })
+    },
+    onError: (error) => {
+      if (getErrorCode(error) === 'ALREADY_VERIFIED') {
+        navigate('/login', { replace: true })
+        return
+      }
+      setCode('')
+      shake()
+    },
+  })
+
+  const resend = useMutation({
+    mutationFn: () => resendVerification(email ?? ''),
+    onSuccess: () => {
+      verification.reset()
+      setSecondsLeft(RESEND_SECONDS)
+    },
+  })
+
+  if (!email) {
+    return <Navigate to="/register" replace />
+  }
+
+  const handleChange = (value: string) => {
+    setCode(value)
+    if (verification.isError) verification.reset()
+    if (value.length === CODE_LENGTH) verification.mutate({ email, code: value })
+  }
+
+  return (
+    <AuthCard
+      title="Check your email"
+      subtitle={`We sent a 6 digit code to ${email}`}
+      footer={<Link to="/login">Back to log in</Link>}
+    >
+      <div ref={scope}>
+        <CodeInput
+          value={code}
+          invalid={verification.isError}
+          disabled={verification.isPending}
+          onChange={handleChange}
+        />
+      </div>
+      <FieldMessage
+        message={
+          verification.isError
+            ? getErrorMessage(verification.error)
+            : resend.isError
+              ? getErrorMessage(resend.error)
+              : null
+        }
+      />
+      <FieldMessage
+        tone="hint"
+        message={
+          resend.isSuccess && secondsLeft > RESEND_SECONDS - 5 ? 'A new code is on its way' : null
+        }
+      />
+      <Button
+        type="button"
+        variant="secondary"
+        loading={resend.isPending}
+        disabled={secondsLeft > 0}
+        onClick={() => resend.mutate()}
+        className="mt-6 w-full"
+      >
+        {secondsLeft > 0 ? `Send a new code in ${secondsLeft} s` : 'Send a new code'}
+      </Button>
+    </AuthCard>
+  )
+}

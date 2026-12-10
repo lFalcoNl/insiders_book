@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { register as registerUser } from '../api/auth'
@@ -9,13 +10,16 @@ import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { PasswordRules } from '../components/ui/PasswordRules'
 import { usePageTitle } from '../hooks/usePageTitle'
-import { useAuthStore } from '../store/auth'
+import { useShake } from '../hooks/useShake'
+import { isFieldValid } from '../lib/form'
+import { emailSchema, newPasswordSchema } from '../lib/validation'
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
-  email: z.email('Enter a valid email'),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(72),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60, 'Name is too long'),
+  email: emailSchema,
+  password: newPasswordSchema,
 })
 
 type RegisterForm = z.infer<typeof registerSchema>
@@ -23,24 +27,25 @@ type RegisterForm = z.infer<typeof registerSchema>
 export const RegisterPage = () => {
   usePageTitle('Sign up')
   const navigate = useNavigate()
-  const setSession = useAuthStore((state) => state.setSession)
+  const [scope, shake] = useShake<HTMLFormElement>()
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false)
 
+  const form = useForm<RegisterForm>({ mode: 'onTouched', resolver: zodResolver(registerSchema) })
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<RegisterForm>({ mode: 'onTouched', resolver: zodResolver(registerSchema) })
+  } = form
+  const password = useWatch({ control: form.control, name: 'password' }) ?? ''
+  const passwordField = register('password')
 
   const mutation = useMutation({
+    mutationFn: registerUser,
     onError: (error) => {
       if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
     },
-    mutationFn: registerUser,
-    onSuccess: ({ token, user }) => {
-      setSession(token, user)
-      navigate('/books', { replace: true })
-    },
+    onSuccess: ({ email }) => navigate('/verify-email', { state: { email } }),
   })
 
   return (
@@ -54,7 +59,8 @@ export const RegisterPage = () => {
       }
     >
       <form
-        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        ref={scope}
+        onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
         className="space-y-3"
         noValidate
       >
@@ -64,24 +70,41 @@ export const RegisterPage = () => {
         <Input
           label="Name"
           autoComplete="name"
+          placeholder="Your name"
           error={errors.name?.message}
+          valid={isFieldValid(form, 'name')}
           {...register('name')}
         />
         <Input
           label="Email"
           type="email"
           autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="name@example.com"
           error={errors.email?.message}
+          valid={isFieldValid(form, 'email')}
           {...register('email')}
         />
-        <Input
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          hint="Use at least 8 characters"
-          error={errors.password?.message}
-          {...register('password')}
-        />
+        <div>
+          <Input
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            error={errors.password?.message}
+            valid={isFieldValid(form, 'password')}
+            hideErrorText
+            {...passwordField}
+            onFocus={() => setIsPasswordFocused(true)}
+            onBlur={(event) => {
+              setIsPasswordFocused(false)
+              passwordField.onBlur(event)
+            }}
+          />
+          <PasswordRules value={password} visible={isPasswordFocused || password.length > 0} />
+        </div>
         <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
           Create account
         </Button>

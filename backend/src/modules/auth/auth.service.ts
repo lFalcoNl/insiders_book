@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import type { User } from '../../generated/prisma/client';
 import { HttpError } from '../../lib/http-error';
 import { env } from '../../config/env';
 import { passwordFingerprint, signResetToken, signToken, verifyResetToken } from '../../lib/jwt';
@@ -10,21 +11,68 @@ import type {
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
-  ResetPasswordInput
+  ResendVerificationInput,
+  ResetPasswordInput,
+  VerifyEmailInput
 } from './auth.schema';
+import {
+  assertValidCode,
+  clearedVerification,
+  secondsUntilResend,
+  sendVerificationCode
+} from './verification';
 
 const PASSWORD_SALT_ROUNDS = 10;
 
+const createSession = (user: User) => signToken({ sub: user.id, role: user.role });
+
 export const register = async ({ name, email, password }: RegisterInput) => {
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
+  if (existing?.emailVerifiedAt) {
     throw new HttpError(409, 'Email is already registered');
   }
 
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  const user = await prisma.user.create({ data: { name, email, passwordHash } });
+  const user = existing
+    ? await prisma.user.update({ where: { id: existing.id }, data: { name, passwordHash } })
+    : await prisma.user.create({ data: { name, email, passwordHash } });
 
-  return { token: signToken({ sub: user.id, role: user.role }), user: toPublicUser(user) };
+  if (secondsUntilResend(user) === 0) {
+    await sendVerificationCode(user);
+  }
+
+  return { email: user.email, needsVerification: true };
+};
+
+export const verifyEmail = async ({ email, code }: VerifyEmailInput) => {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    throw new HttpError(400, 'Wrong code. Check the email and try again', 'CODE_INVALID');
+  }
+  if (user.emailVerifiedAt) {
+    throw new HttpError(409, 'Email is already confirmed. Log in instead', 'ALREADY_VERIFIED');
+  }
+
+  await assertValidCode(user, code);
+
+  const verified = await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerifiedAt: new Date(), ...clearedVerification }
+  });
+
+  return { token: createSession(verified), user: toPublicUser(verified) };
+};
+
+export const resendVerification = async ({ email }: ResendVerificationInput) => {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user || user.emailVerifiedAt) return;
+
+  const waitSeconds = secondsUntilResend(user);
+  if (waitSeconds > 0) {
+    throw new HttpError(429, `You can request a new code in ${waitSeconds} s`, 'RESEND_COOLDOWN');
+  }
+
+  await sendVerificationCode(user);
 };
 
 export const login = async ({ email, password }: LoginInput) => {
@@ -34,7 +82,14 @@ export const login = async ({ email, password }: LoginInput) => {
     throw new HttpError(401, 'Invalid email or password');
   }
 
-  return { token: signToken({ sub: user.id, role: user.role }), user: toPublicUser(user) };
+  if (!user.emailVerifiedAt) {
+    if (secondsUntilResend(user) === 0) {
+      await sendVerificationCode(user);
+    }
+    throw new HttpError(403, 'Confirm your email to log in. We sent you a code', 'EMAIL_NOT_VERIFIED');
+  }
+
+  return { token: createSession(user), user: toPublicUser(user) };
 };
 
 export const getCurrentUser = async (userId: string) => {
@@ -78,5 +133,8 @@ export const resetPassword = async ({ token, password }: ResetPasswordInput) => 
   }
 
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? new Date(), ...clearedVerification }
+  });
 };

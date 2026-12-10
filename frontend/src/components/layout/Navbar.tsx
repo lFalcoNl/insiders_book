@@ -51,7 +51,7 @@ export const Navbar = () => {
         {user ? (
           <>
             <NavLink to="/profile" aria-label="Profile" className="rounded-full">
-              <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10 text-[15px]" />
+              <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10" />
             </NavLink>
             <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
               Log out

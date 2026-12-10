@@ -22,3 +22,12 @@ export const resetPassword = async (req: Request, res: Response) => {
   await authService.resetPassword(req.body);
   res.json({ message: 'Password updated' });
 };
+
+export const verifyEmail = async (req: Request, res: Response) => {
+  res.json(await authService.verifyEmail(req.body));
+};
+
+export const resendVerification = async (req: Request, res: Response) => {
+  await authService.resendVerification(req.body);
+  res.json({ message: 'If this email is waiting for confirmation, a new code has been sent' });
+};

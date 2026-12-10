@@ -4,17 +4,20 @@ import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { login } from '../api/auth'
-import { getErrorMessage } from '../api/errors'
+import { getErrorCode, getErrorMessage } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useShake } from '../hooks/useShake'
+import { isFieldValid } from '../lib/form'
+import { emailSchema } from '../lib/validation'
 import { useAuthStore } from '../store/auth'
 
 const loginSchema = z.object({
-  email: z.email('Enter a valid email'),
-  password: z.string().min(1, 'Password is required'),
+  email: emailSchema,
+  password: z.string().min(1, 'Enter your password'),
 })
 
 type LoginForm = z.infer<typeof loginSchema>
@@ -26,14 +29,21 @@ export const LoginPage = () => {
   const setSession = useAuthStore((state) => state.setSession)
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/books'
 
+  const [scope, shake] = useShake<HTMLFormElement>()
+  const form = useForm<LoginForm>({ mode: 'onTouched', resolver: zodResolver(loginSchema) })
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginForm>({ mode: 'onTouched', resolver: zodResolver(loginSchema) })
+  } = form
 
   const mutation = useMutation({
     mutationFn: login,
+    onError: (error, { email }) => {
+      if (getErrorCode(error) === 'EMAIL_NOT_VERIFIED') {
+        navigate('/verify-email', { state: { email } })
+      }
+    },
     onSuccess: ({ token, user }) => {
       setSession(token, user)
       navigate(redirectTo, { replace: true })
@@ -51,7 +61,8 @@ export const LoginPage = () => {
       }
     >
       <form
-        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        ref={scope}
+        onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
         className="space-y-3"
         noValidate
       >
@@ -60,13 +71,19 @@ export const LoginPage = () => {
           label="Email"
           type="email"
           autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="name@example.com"
           error={errors.email?.message}
+          valid={isFieldValid(form, 'email')}
           {...register('email')}
         />
         <Input
           label="Password"
           type="password"
           autoComplete="current-password"
+          placeholder="Your password"
           error={errors.password?.message}
           {...register('password')}
         />

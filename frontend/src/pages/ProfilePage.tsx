@@ -110,7 +110,7 @@ export const ProfilePage = () => {
   return (
     <section className="space-y-10">
       <div className="flex items-center gap-4">
-        <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-16 text-2xl" />
+        <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-16" />
         <div>
           <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{user.name}</h1>
           <p className="text-[15px] text-muted">{user.email}</p>
