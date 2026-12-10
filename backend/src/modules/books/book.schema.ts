@@ -13,3 +13,11 @@ export const createBookSchema = z.object({
 });
 
 export type CreateBookInput = z.infer<typeof createBookSchema>;
+
+export const listBooksQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12)
+});
+
+export type ListBooksQuery = z.infer<typeof listBooksQuerySchema>;

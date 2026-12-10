@@ -4,6 +4,7 @@ import express from 'express';
 import { env } from './config/env';
 import { errorHandler } from './middleware/error-handler';
 import { authRouter } from './modules/auth/auth.routes';
+import { booksRouter } from './modules/books/books.routes';
 import { myBooksRouter } from './modules/books/my-books.routes';
 
 export const app = express();
@@ -17,6 +18,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/books', booksRouter);
 app.use('/api/me/books', myBooksRouter);
 
 app.use(errorHandler);
