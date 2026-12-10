@@ -26,6 +26,16 @@ export const createMyBook = async (req: Request, res: Response) => {
   res.status(201).json(book);
 };
 
+export const updateMyBook = async (req: Request<{ id: string }>, res: Response) => {
+  try {
+    const input = createBookSchema.parse(req.body);
+    res.json(await bookService.updateBook(req.params.id, req.user!.id, input, req.file?.filename));
+  } catch (error) {
+    if (req.file) await fs.rm(req.file.path, { force: true });
+    throw error;
+  }
+};
+
 export const deleteBook = async (req: Request<{ id: string }>, res: Response) => {
   await bookService.deleteBook(req.params.id, req.user!.id, req.user!.role === 'ADMIN');
   res.status(204).end();

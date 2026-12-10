@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getMyBooks } from '../api/books'
-import { AddBookModal } from '../components/books/AddBookModal'
 import { BookCard } from '../components/books/BookCard'
+import { BookFormModal } from '../components/books/BookFormModal'
 import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import Owl from '../components/mascot/Owl'
@@ -14,6 +14,7 @@ import type { Book } from '../types'
 export const MyBooksPage = () => {
   usePageTitle('My books')
   const [isAdding, setIsAdding] = useState(false)
+  const [bookToEdit, setBookToEdit] = useState<Book | null>(null)
   const [bookToDelete, setBookToDelete] = useState<Book | null>(null)
   const {
     data: books,
@@ -58,20 +59,30 @@ export const MyBooksPage = () => {
               index={index}
               book={book}
               actions={
-                <Button
-                  variant="secondary"
-                  onClick={() => setBookToDelete(book)}
-                  className="w-full"
-                >
-                  Delete
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setBookToEdit(book)}
+                    className="flex-1"
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setBookToDelete(book)}
+                    className="flex-1"
+                  >
+                    Delete
+                  </Button>
+                </div>
               }
             />
           ))}
         </div>
       )}
 
-      {isAdding && <AddBookModal onClose={() => setIsAdding(false)} />}
+      {isAdding && <BookFormModal onClose={() => setIsAdding(false)} />}
+      {bookToEdit && <BookFormModal book={bookToEdit} onClose={() => setBookToEdit(null)} />}
       {bookToDelete && (
         <DeleteBookModal book={bookToDelete} onClose={() => setBookToDelete(null)} />
       )}

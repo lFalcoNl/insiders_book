@@ -61,6 +61,31 @@ export const createBook = (ownerId: string, input: CreateBookInput, uploadedFile
     }
   });
 
+export const updateBook = async (
+  bookId: string,
+  userId: string,
+  input: CreateBookInput,
+  uploadedFile?: string
+) => {
+  const book = await prisma.book.findUnique({ where: { id: bookId } });
+  if (!book) {
+    throw new HttpError(404, 'Book not found');
+  }
+  if (book.ownerId !== userId) {
+    throw new HttpError(403, 'You can only edit your own books');
+  }
+
+  const imageUrl = uploadedFile ? uploadedFileUrl(uploadedFile) : (input.imageUrl ?? book.imageUrl);
+  const updated = await prisma.book.update({
+    where: { id: bookId },
+    data: { title: input.title, author: input.author, imageUrl }
+  });
+  if (imageUrl !== book.imageUrl) {
+    await removeUploadedFile(book.imageUrl);
+  }
+  return updated;
+};
+
 export const deleteBook = async (bookId: string, userId: string, isAdmin: boolean) => {
   const book = await prisma.book.findUnique({ where: { id: bookId } });
   if (!book) {
