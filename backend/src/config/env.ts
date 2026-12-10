@@ -14,6 +14,7 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().default('admin@bookexchange.dev'),
   ADMIN_PASSWORD: z.string().min(8),
   BREVO_API_KEY: z.string().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
   MAIL_FROM: z.string().default('Book Exchange <no-reply@localhost>')
 });
 

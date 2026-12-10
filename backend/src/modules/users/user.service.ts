@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { HttpError } from '../../lib/http-error';
 import { prisma } from '../../lib/prisma';
-import { removeUploadedFile } from '../../lib/uploads';
+import { removeImage } from '../../lib/images';
 import { toPublicUser } from './user.mapper';
 import type { CreateUserInput, UpdateUserInput } from './user.schema';
 
@@ -70,6 +70,6 @@ export const deleteUser = async (id: string, actorId: string) => {
 
   await prisma.user.delete({ where: { id } });
   await Promise.all(
-    [user.avatarUrl, ...user.books.map((book) => book.imageUrl)].map(removeUploadedFile)
+    [user.avatarUrl, ...user.books.map((book) => book.imageUrl)].map(removeImage)
   );
 };

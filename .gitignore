@@ -7,6 +7,4 @@ dist
 .DS_Store
 .idea
 .vscode
-backend/uploads/*
-!backend/uploads/.gitkeep
 backend/src/generated

@@ -24,3 +24,5 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: BLOB_READ_WRITE_TOKEN
+        sync: false
