@@ -5,6 +5,7 @@ import type { AdminUser } from '../../types'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
+import { toast } from '../../store/toast'
 
 type DeleteUserModalProps = {
   user: AdminUser
@@ -18,6 +19,7 @@ export const DeleteUserModal = ({ user, onClose }: DeleteUserModalProps) => {
     mutationFn: () => deleteUser(user.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('User deleted')
       onClose()
     },
   })

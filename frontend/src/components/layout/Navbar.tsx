@@ -11,7 +11,7 @@ import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative rounded-full px-3.5 py-2 text-subhead font-medium whitespace-nowrap transition-colors ${
+  `relative inline-flex min-h-control-md items-center rounded-full px-4 text-subhead font-medium whitespace-nowrap transition-colors ${
     isActive ? 'text-accent' : 'text-muted hover:text-label'
   }`
 
@@ -54,10 +54,10 @@ export const Navbar = () => {
         {user ? (
           <>
             <NavLink to="/profile" aria-label="Profile" className="hidden rounded-full sm:block">
-              <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10" />
+              <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-control-md" />
             </NavLink>
             <span className="hidden sm:block">
-              <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <Button variant="ghost" onClick={handleLogout}>
                 Log out
               </Button>
             </span>

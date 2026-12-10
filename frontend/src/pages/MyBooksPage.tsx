@@ -59,23 +59,25 @@ export const MyBooksPage = () => {
               index={index}
               book={book}
               actions={
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setBookToEdit(book)}
-                    className="flex-1"
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="danger-soft"
-                    size="sm"
-                    onClick={() => setBookToDelete(book)}
-                    className="flex-1"
-                  >
-                    Delete
-                  </Button>
+                <div className="@container w-full">
+                  <div className="flex flex-col gap-2 @[9.5rem]:flex-row">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setBookToEdit(book)}
+                      className="flex-1"
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="danger-soft"
+                      size="sm"
+                      onClick={() => setBookToDelete(book)}
+                      className="flex-1"
+                    >
+                      Delete
+                    </Button>
+                  </div>
                 </div>
               }
             />

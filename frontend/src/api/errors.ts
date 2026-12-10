@@ -13,6 +13,9 @@ export const getErrorMessage = (error: unknown): string => {
   return 'Something went wrong'
 }
 
+export const isRetryableError = (error: unknown): boolean =>
+  axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
+
 export const isConflictError = (error: unknown): boolean =>
   axios.isAxiosError(error) && error.response?.status === 409
 
