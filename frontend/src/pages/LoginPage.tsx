@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { login } from '../api/auth'
 import { getErrorCode, getErrorMessage } from '../api/errors'
@@ -14,6 +14,7 @@ import { useShake } from '../hooks/useShake'
 import { isFieldValid } from '../lib/form'
 import { emailSchema } from '../lib/validation'
 import { useAuthStore } from '../store/auth'
+import { TextLink } from '../components/ui/TextLink'
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -56,7 +57,7 @@ export const LoginPage = () => {
       subtitle="Log in to manage your books and exchanges"
       footer={
         <>
-          New here? <Link to="/register">Create an account</Link>
+          New here? <TextLink to="/register">Create an account</TextLink>
         </>
       }
     >
@@ -88,11 +89,11 @@ export const LoginPage = () => {
           {...register('password')}
         />
         <div className="text-right">
-          <Link to="/forgot-password" className="text-[15px] font-medium text-accent">
+          <TextLink to="/forgot-password" className="text-subhead">
             Forgot password?
-          </Link>
+          </TextLink>
         </div>
-        <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
+        <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
           Log in
         </Button>
       </form>

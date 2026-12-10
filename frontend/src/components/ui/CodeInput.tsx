@@ -84,7 +84,7 @@ export const CodeInput = ({
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={handlePaste}
           onFocus={(event) => event.target.select()}
-          className={`aspect-square w-full min-w-0 rounded-group bg-surface text-center text-[26px] font-semibold text-label caret-accent transition-shadow outline-none focus:ring-2 disabled:opacity-60 ${
+          className={`aspect-square w-full min-w-0 rounded-md bg-surface text-center text-title-2 font-semibold text-label caret-accent transition-shadow outline-none focus:ring-2 disabled:opacity-40 ${
             invalid ? 'ring-2 ring-danger/50 focus:ring-danger/60' : 'focus:ring-accent/40'
           }`}
         />

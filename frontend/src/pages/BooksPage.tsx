@@ -40,8 +40,10 @@ export const BooksPage = () => {
   return (
     <section>
       <div className="mb-8">
-        <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">Books</h1>
-        <p className="mb-5 text-[15px] text-muted">Find a book and ask its owner for an exchange</p>
+        <h1 className="text-large-title leading-[41px] font-bold tracking-tight">Books</h1>
+        <p className="mb-5 text-subhead text-muted">
+          Find a book and ask its owner for an exchange
+        </p>
         <div className="max-w-md">
           <SearchInput
             value={searchInput}
@@ -56,9 +58,9 @@ export const BooksPage = () => {
       {isError && <p className="text-danger">Could not load books. Try again later.</p>}
 
       {data && data.items.length === 0 && (
-        <div data-glass-content className="rounded-group bg-surface px-4 py-14 text-center">
-          <p className="text-xl font-semibold">No books found</p>
-          <p className="mt-1 text-[15px] text-muted">
+        <div data-glass-content className="rounded-md bg-surface px-4 py-14 text-center">
+          <p className="text-title font-semibold">No books found</p>
+          <p className="mt-1 text-subhead text-muted">
             {search ? 'Try a different title or author' : 'Nobody has added a book yet'}
           </p>
         </div>

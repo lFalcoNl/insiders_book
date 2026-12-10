@@ -1,28 +1,32 @@
 :root {
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
 
-  --background: #f2f2f7;
-  --row: #ffffff;
-  --label: #000000;
-  --label-secondary: rgba(60, 60, 67, 0.6);
-  --separator: rgba(60, 60, 67, 0.29);
-  --fill: rgba(118, 118, 128, 0.12);
-  --blue: #007aff;
-  --red: #ff3b30;
-  --green: #34c759;
-  --orange: #ff9500;
+  --background: light-dark(#f2f2f7, #000000);
+  --row: light-dark(#ffffff, #1c1c1e);
+  --label: light-dark(#000000, #ffffff);
+  --label-secondary: light-dark(rgba(60, 60, 67, 0.6), rgba(235, 235, 245, 0.6));
+  --separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.65));
+  --fill: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+  --fill-strong: light-dark(rgba(118, 118, 128, 0.2), rgba(118, 118, 128, 0.34));
+  --blue: light-dark(#007aff, #0a84ff);
+  --red: light-dark(#ff3b30, #ff453a);
+  --green: light-dark(#34c759, #30d158);
+  --orange: light-dark(#ff9500, #ff9f0a);
   --yellow: #ffcc00;
+  --on-color: #ffffff;
 
-  --glass-tint: rgba(255, 255, 255, 0.28);
-  --glass-tint-dense: rgba(255, 255, 255, 0.62);
-  --glass-rim: rgba(255, 255, 255, 0.6);
-  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-  --glass-opaque: #f9f9f9;
-  --lens-thumb: rgba(255, 255, 255, 0.72);
-  --hover-light: rgba(255, 255, 255, 0.55);
+  --glass-tint: light-dark(rgba(255, 255, 255, 0.28), rgba(40, 40, 44, 0.35));
+  --glass-tint-dense: light-dark(rgba(255, 255, 255, 0.62), rgba(28, 28, 32, 0.66));
+  --glass-rim: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16));
+  --glass-shadow:
+    0 10px 30px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
+    0 1px 3px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
+  --glass-opaque: light-dark(#f9f9f9, #1c1c1e);
+  --lens-thumb: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.14));
+  --hover-light: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
 
-  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
-  --radius-group: 12px;
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --disabled-opacity: 0.4;
 
   font-family: var(--font);
   font-size: 17px;
@@ -33,50 +37,6 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --background: #000000;
-    --row: #1c1c1e;
-    --label: #ffffff;
-    --label-secondary: rgba(235, 235, 245, 0.6);
-    --separator: rgba(84, 84, 88, 0.65);
-    --fill: rgba(118, 118, 128, 0.24);
-    --blue: #0a84ff;
-    --red: #ff453a;
-    --green: #30d158;
-    --orange: #ff9f0a;
-
-    --glass-tint: rgba(40, 40, 44, 0.35);
-    --glass-tint-dense: rgba(28, 28, 32, 0.66);
-    --glass-rim: rgba(255, 255, 255, 0.16);
-    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-    --glass-opaque: #1c1c1e;
-    --lens-thumb: rgba(255, 255, 255, 0.14);
-    --hover-light: rgba(255, 255, 255, 0.08);
-  }
-}
-
-:root[data-theme='dark'] {
-  --background: #000000;
-  --row: #1c1c1e;
-  --label: #ffffff;
-  --label-secondary: rgba(235, 235, 245, 0.6);
-  --separator: rgba(84, 84, 88, 0.65);
-  --fill: rgba(118, 118, 128, 0.24);
-  --blue: #0a84ff;
-  --red: #ff453a;
-  --green: #30d158;
-  --orange: #ff9f0a;
-
-  --glass-tint: rgba(40, 40, 44, 0.35);
-  --glass-tint-dense: rgba(28, 28, 32, 0.66);
-  --glass-rim: rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-  --glass-opaque: #1c1c1e;
-  --lens-thumb: rgba(255, 255, 255, 0.14);
-  --hover-light: rgba(255, 255, 255, 0.08);
 }
 
 :root[data-theme='light'] {
@@ -100,7 +60,7 @@ button:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
 }
 
 :focus-visible {
@@ -155,20 +115,20 @@ input:-webkit-autofill:focus {
 
 .glass {
   transition:
-    background-color 350ms var(--ease-move),
-    box-shadow 350ms var(--ease-move),
-    -webkit-backdrop-filter 350ms var(--ease-move),
-    backdrop-filter 350ms var(--ease-move);
+    background-color 350ms var(--ease-standard),
+    box-shadow 350ms var(--ease-standard),
+    -webkit-backdrop-filter 350ms var(--ease-standard),
+    backdrop-filter 350ms var(--ease-standard);
 }
 
 .glass[data-glow='off'] {
   transition:
-    background-color 350ms var(--ease-move),
-    box-shadow 350ms var(--ease-move),
-    -webkit-backdrop-filter 350ms var(--ease-move),
-    backdrop-filter 350ms var(--ease-move),
-    --mx 350ms var(--ease-move),
-    --my 350ms var(--ease-move);
+    background-color 350ms var(--ease-standard),
+    box-shadow 350ms var(--ease-standard),
+    -webkit-backdrop-filter 350ms var(--ease-standard),
+    backdrop-filter 350ms var(--ease-standard),
+    --mx 350ms var(--ease-standard),
+    --my 350ms var(--ease-standard);
 }
 
 .glass[data-over='content'] {
@@ -234,8 +194,8 @@ input:-webkit-autofill:focus {
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 980px;
@@ -243,7 +203,7 @@ input:-webkit-autofill:focus {
   color: var(--label-secondary);
   overflow: hidden;
   transition:
-    width 350ms var(--ease-move),
+    width 350ms var(--ease-standard),
     opacity 250ms linear;
 }
 
@@ -308,7 +268,7 @@ input:-webkit-autofill:focus {
   transform: scale(0.92);
   transition:
     opacity 120ms linear,
-    transform 350ms var(--ease-move);
+    transform 350ms var(--ease-standard);
   pointer-events: none;
 }
 
@@ -371,7 +331,7 @@ input:-webkit-autofill:focus {
 }
 
 .modal[open] {
-  animation: modal-in 420ms var(--ease-move) both;
+  animation: modal-in 420ms var(--ease-standard) both;
 }
 
 .modal[open]::backdrop {
@@ -483,7 +443,7 @@ input:-webkit-autofill:focus {
 
 .owl__iris {
   transform: translate(calc(var(--look-x, 0) * 1px), calc(var(--look-y, 3) * 1px));
-  transition: transform 220ms var(--ease-move);
+  transition: transform 220ms var(--ease-standard);
 }
 
 .owl__eye {
@@ -526,8 +486,8 @@ input:-webkit-autofill:focus {
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #ffffff;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spinner 700ms linear infinite;
 }

@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { useShake } from '../hooks/useShake'
 import { emailSchema } from '../lib/validation'
@@ -12,6 +11,7 @@ import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { TextLink } from '../components/ui/TextLink'
 
 const forgotSchema = z.object({ email: emailSchema })
 
@@ -35,10 +35,10 @@ export const ForgotPasswordPage = () => {
     <AuthCard
       title="Forgot password"
       subtitle="We will email you a link to choose a new one"
-      footer={<Link to="/login">Back to log in</Link>}
+      footer={<TextLink to="/login">Back to log in</TextLink>}
     >
       {mutation.isSuccess ? (
-        <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
+        <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
           If an account with this email exists, a reset link is on its way. Check your inbox.
         </p>
       ) : (
@@ -59,7 +59,7 @@ export const ForgotPasswordPage = () => {
             error={errors.email?.message}
             {...register('email')}
           />
-          <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
+          <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
             Send reset link
           </Button>
         </form>

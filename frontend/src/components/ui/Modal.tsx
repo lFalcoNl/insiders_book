@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { IconButton } from './IconButton'
 
 type ModalProps = {
   title: string
@@ -18,27 +19,29 @@ export const Modal = ({ title, onClose, children }: ModalProps) => {
       ref={dialogRef}
       onClose={onClose}
       onClick={(event) => event.target === dialogRef.current && onClose()}
-      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-canvas p-0 text-label shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-canvas p-0 text-label shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-          <button
-            type="button"
+          <h2 className="text-title font-bold tracking-tight">{title}</h2>
+          <IconButton
+            label="Close"
+            variant="secondary"
             onClick={onClose}
-            aria-label="Close"
-            className="rounded-full bg-fill p-1.5 text-muted transition hover:text-label"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+            className="-mt-2 -mr-2"
+            icon={
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            }
+          />
         </div>
         {children}
       </div>

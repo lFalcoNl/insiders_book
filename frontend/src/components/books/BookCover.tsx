@@ -12,7 +12,7 @@ export const BookCover = ({ title, imageUrl, className = '' }: BookCoverProps) =
   if (!imageUrl) {
     return (
       <div
-        className={`flex items-center justify-center bg-linear-to-br from-accent/20 to-fill p-4 text-center font-serif text-lg text-label ${className}`}
+        className={`flex items-center justify-center bg-linear-to-br from-accent/20 to-fill p-4 text-center font-serif text-body text-label ${className}`}
       >
         {title}
       </div>

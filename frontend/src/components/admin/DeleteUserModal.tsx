@@ -26,7 +26,7 @@ export const DeleteUserModal = ({ user, onClose }: DeleteUserModalProps) => {
     <Modal title="Delete this user?" onClose={onClose}>
       <div className="space-y-4">
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
-        <p className="text-[15px] text-muted">
+        <p className="text-subhead text-muted">
           <span className="font-semibold text-label">{user.name}</span> and all of their books will
           be removed permanently.
         </p>

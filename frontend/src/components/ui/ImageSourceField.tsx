@@ -33,12 +33,17 @@ export const ImageSourceField = ({
 
   return (
     <div className="space-y-2">
-      <span className="block px-1 text-[13px] text-muted">{label}</span>
-      <div className="inline-flex rounded-full bg-fill p-1 text-[15px]">
+      <span className="block px-1 text-footnote text-muted">{label}</span>
+      <div
+        role="group"
+        aria-label={label}
+        className="inline-flex rounded-full bg-fill p-1 text-subhead"
+      >
         {OPTIONS.map(({ value, label: optionLabel }) => (
           <button
             key={value}
             type="button"
+            aria-pressed={source === value}
             onClick={() => selectSource(value)}
             className={`rounded-full px-4 py-1 font-medium transition ${
               source === value ? 'bg-surface text-label shadow-sm' : 'text-muted hover:text-label'
@@ -60,7 +65,7 @@ export const ImageSourceField = ({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-          className="block w-full text-[15px] text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-[15px] file:font-semibold file:text-accent"
+          className="block w-full text-subhead text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-subhead file:font-semibold file:text-accent"
         />
       )}
     </div>

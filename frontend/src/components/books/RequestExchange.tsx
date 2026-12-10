@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import { requestExchange } from '../../api/books'
 import { getErrorMessage } from '../../api/errors'
 import { useAuthStore } from '../../store/auth'
 import type { CatalogBook } from '../../types'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
+import { TextLink } from '../ui/TextLink'
 
 type RequestExchangeProps = {
   book: CatalogBook
@@ -17,26 +17,22 @@ export const RequestExchange = ({ book }: RequestExchangeProps) => {
 
   if (!user) {
     return (
-      <p className="text-[15px] text-muted">
-        <Link
-          to="/login"
-          state={{ from: `/books/${book.id}` }}
-          className="font-semibold text-accent"
-        >
+      <p className="text-subhead text-muted">
+        <TextLink to="/login" state={{ from: `/books/${book.id}` }}>
           Log in
-        </Link>{' '}
+        </TextLink>{' '}
         to request an exchange
       </p>
     )
   }
 
   if (user.id === book.ownerId) {
-    return <p className="text-[15px] text-muted">This is your book</p>
+    return <p className="text-subhead text-muted">This is your book</p>
   }
 
   if (mutation.isSuccess) {
     return (
-      <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
+      <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
         Request sent. {book.owner.name} received your contacts and your list of books.
       </p>
     )

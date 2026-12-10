@@ -8,7 +8,7 @@ type PasswordRulesProps = {
 
 const LEVEL_COLORS = {
   weak: 'bg-danger',
-  fair: 'bg-[#ff9f0a]',
+  fair: 'bg-warning',
   strong: 'bg-success',
 }
 
@@ -68,7 +68,7 @@ export const PasswordRules = ({ value, visible }: PasswordRulesProps) => {
                 <li
                   key={rule.id}
                   aria-label={`${rule.label}: ${done ? 'done' : 'not yet'}`}
-                  className={`flex items-center gap-2 text-[13px] leading-[18px] transition-colors ${
+                  className={`flex items-center gap-2 text-footnote leading-[18px] transition-colors ${
                     done ? 'text-label' : 'text-muted'
                   }`}
                 >

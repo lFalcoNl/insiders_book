@@ -83,11 +83,11 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
         </div>
         <h1
           ref={titleRef}
-          className="text-center text-[34px] leading-[41px] font-bold tracking-tight"
+          className="text-center text-large-title leading-[41px] font-bold tracking-tight"
         >
           <TypeWriter text={title} delay={TITLE_DELAY} />
         </h1>
-        <p className="mt-1 mb-7 text-center text-[15px] leading-5 text-muted">
+        <p className="mt-1 mb-7 text-center text-subhead leading-5 text-muted">
           <TypeWriter
             text={subtitle}
             delay={TITLE_DELAY + title.length * TITLE_SPEED + 150}
@@ -96,9 +96,7 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
         </p>
         {children}
       </div>
-      <p className="mt-2 text-[15px] text-muted [&_a]:inline-block [&_a]:py-3 [&_a]:font-semibold [&_a]:text-accent">
-        {footer}
-      </p>
+      <p className="mt-2 text-subhead text-muted [&_a]:py-3">{footer}</p>
     </main>
   )
 }

@@ -28,7 +28,7 @@ export const DeleteBookModal = ({ book, onClose, onDeleted }: DeleteBookModalPro
     <Modal title="Delete this book?" onClose={onClose}>
       <div className="space-y-4">
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
-        <p className="text-[15px] text-muted">
+        <p className="text-subhead text-muted">
           <span className="font-semibold text-label">{book.title}</span> by {book.author} will be
           removed permanently.
         </p>
