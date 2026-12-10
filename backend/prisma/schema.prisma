@@ -1,0 +1,56 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id               String            @id @default(uuid())
+  name             String
+  email            String            @unique
+  passwordHash     String
+  role             Role              @default(USER)
+  avatarUrl        String?
+  createdAt        DateTime          @default(now())
+  books            Book[]
+  sentRequests     ExchangeRequest[] @relation("Requester")
+  receivedRequests ExchangeRequest[] @relation("Owner")
+}
+
+model Book {
+  id        String            @id @default(uuid())
+  title     String
+  author    String
+  imageUrl  String?
+  createdAt DateTime          @default(now())
+  ownerId   String
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requests  ExchangeRequest[]
+
+  @@index([title])
+  @@index([author])
+  @@index([ownerId])
+}
+
+model ExchangeRequest {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  bookId      String
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester   User     @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  ownerId     String
+  owner       User     @relation("Owner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@index([requesterId])
+}
