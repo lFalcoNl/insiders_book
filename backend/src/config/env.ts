@@ -6,6 +6,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(8),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  API_URL: z.string().default('http://localhost:4000'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
   ADMIN_EMAIL: z.string().default('admin@bookexchange.dev'),
   ADMIN_PASSWORD: z.string().default('Admin12345'),
