@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useShake } from '../../hooks/useShake'
-import { createBook } from '../../api/books'
+import { createBook, updateBook, type CreateBookPayload } from '../../api/books'
 import { getErrorMessage } from '../../api/errors'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { ImageSourceField, type ImageSource } from '../ui/ImageSourceField'
 import { Modal } from '../ui/Modal'
+import type { Book } from '../../types'
 
 const bookSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(120),
@@ -20,11 +21,13 @@ const bookSchema = z.object({
 
 type BookForm = z.infer<typeof bookSchema>
 
-type AddBookModalProps = {
+type BookFormModalProps = {
+  book?: Book
   onClose: () => void
 }
 
-export const AddBookModal = ({ onClose }: AddBookModalProps) => {
+export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
+  const isEditing = book !== undefined
   const queryClient = useQueryClient()
   const [source, setSource] = useState<ImageSource>('url')
   const [file, setFile] = useState<File | null>(null)
@@ -37,11 +40,16 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
   } = useForm<BookForm>({
     mode: 'onTouched',
     resolver: zodResolver(bookSchema),
-    defaultValues: { imageUrl: '' },
+    defaultValues: {
+      title: book?.title ?? '',
+      author: book?.author ?? '',
+      imageUrl: book?.imageUrl ?? '',
+    },
   })
 
   const mutation = useMutation({
-    mutationFn: createBook,
+    mutationFn: (payload: CreateBookPayload) =>
+      book ? updateBook(book.id, payload) : createBook(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['books'] })
       onClose()
@@ -57,7 +65,7 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
     })
 
   return (
-    <Modal title="Add a book" onClose={onClose}>
+    <Modal title={isEditing ? 'Edit book' : 'Add a book'} onClose={onClose}>
       <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-4" noValidate>
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <Input label="Title" error={errors.title?.message} {...register('title')} />
@@ -76,7 +84,7 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
             Cancel
           </Button>
           <Button type="submit" loading={mutation.isPending}>
-            Add book
+            {isEditing ? 'Save changes' : 'Add book'}
           </Button>
         </div>
       </form>

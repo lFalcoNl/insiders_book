@@ -8,3 +8,4 @@ export const myBooksRouter = Router();
 myBooksRouter.use(authenticate);
 myBooksRouter.get('/', bookController.listMyBooks);
 myBooksRouter.post('/', uploadImage, bookController.createMyBook);
+myBooksRouter.patch('/:id', uploadImage, bookController.updateMyBook);
