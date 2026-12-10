@@ -436,8 +436,9 @@ function Owl({ mode, progress, peekTick = 0, lookAt }: OwlProps) {
     setVar('look-y', 8)
 
     const timer = window.setTimeout(() => {
+      if (modeRef.current !== 'password') return
       tween(peekRef, 'peek', 0, 0.35)
-      tween(shutRef, 'shut', isCovered(modeRef.current) ? 1 : 0, 0.3)
+      tween(shutRef, 'shut', 1, 0.3)
       setVar('look-x', 0)
       setVar('look-y', 3)
     }, PEEK_MS)
