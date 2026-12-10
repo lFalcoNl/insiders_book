@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
+import { BookDetailsPage } from './pages/BookDetailsPage'
 import { BooksPage } from './pages/BooksPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyBooksPage } from './pages/MyBooksPage'
@@ -22,6 +23,7 @@ const App = () => (
         </Route>
         <Route element={<AppLayout />}>
           <Route path="/books" element={<BooksPage />} />
+          <Route path="/books/:id" element={<BookDetailsPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/me/books" element={<MyBooksPage />} />
           </Route>

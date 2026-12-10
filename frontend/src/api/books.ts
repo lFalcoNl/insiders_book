@@ -1,4 +1,4 @@
-import type { Book } from '../types'
+import type { Book, BooksPage, CatalogBook } from '../types'
 import { apiClient } from './client'
 
 export type CreateBookPayload = {
@@ -29,3 +29,14 @@ export const createBook = async ({
 export const deleteBook = async (id: string): Promise<void> => {
   await apiClient.delete(`/me/books/${id}`)
 }
+
+export type BooksQuery = {
+  search: string
+  page: number
+}
+
+export const getBooks = async ({ search, page }: BooksQuery): Promise<BooksPage> =>
+  (await apiClient.get<BooksPage>('/books', { params: { search: search || undefined, page } })).data
+
+export const getBook = async (id: string): Promise<CatalogBook> =>
+  (await apiClient.get<CatalogBook>(`/books/${id}`)).data

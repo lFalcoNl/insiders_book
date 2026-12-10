@@ -1,0 +1,56 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router-dom'
+import { getBook } from '../api/books'
+import { getErrorMessage } from '../api/errors'
+import { BookCover } from '../components/books/BookCover'
+
+export const BookDetailsPage = () => {
+  const { id = '' } = useParams()
+  const {
+    data: book,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ['books', 'details', id],
+    queryFn: () => getBook(id),
+  })
+
+  return (
+    <section>
+      <Link to="/books" className="mb-6 inline-block text-[15px] font-medium text-accent">
+        Back to books
+      </Link>
+
+      {isPending && <p className="text-muted">Loading book...</p>}
+      {isError && <p className="text-danger">{getErrorMessage(error)}</p>}
+
+      {book && (
+        <div
+          data-glass-content
+          className="grid gap-8 rounded-group bg-surface p-6 sm:grid-cols-[260px_1fr]"
+        >
+          <BookCover
+            title={book.title}
+            imageUrl={book.imageUrl}
+            className="aspect-3/4 w-full rounded-group"
+          />
+          <div className="flex flex-col">
+            <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{book.title}</h1>
+            <p className="mt-1 text-xl text-muted">{book.author}</p>
+            <dl className="mt-6 space-y-3 text-[15px]">
+              <div>
+                <dt className="text-[13px] text-muted">Owner</dt>
+                <dd className="font-medium">{book.owner.name}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-muted">Added</dt>
+                <dd className="font-medium">{new Date(book.createdAt).toLocaleDateString()}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
