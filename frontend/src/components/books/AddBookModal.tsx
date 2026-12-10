@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../api/errors'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
+import { ImageSourceField, type ImageSource } from '../ui/ImageSourceField'
 import { Modal } from '../ui/Modal'
 
 const bookSchema = z.object({
@@ -17,7 +18,6 @@ const bookSchema = z.object({
 })
 
 type BookForm = z.infer<typeof bookSchema>
-type ImageSource = 'url' | 'file'
 
 type AddBookModalProps = {
   onClose: () => void
@@ -57,40 +57,13 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
         <Input label="Title" error={errors.title?.message} {...register('title')} />
         <Input label="Author" error={errors.author?.message} {...register('author')} />
 
-        <div className="space-y-2">
-          <span className="block px-1 text-[13px] text-muted">Cover photo (optional)</span>
-          <div className="inline-flex rounded-full bg-fill p-1 text-[15px]">
-            {(['url', 'file'] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setSource(option)}
-                className={`rounded-full px-4 py-1 font-medium transition ${
-                  source === option
-                    ? 'bg-surface text-label shadow-sm'
-                    : 'text-muted hover:text-label'
-                }`}
-              >
-                {option === 'url' ? 'Link' : 'Upload'}
-              </button>
-            ))}
-          </div>
-          {source === 'url' ? (
-            <Input
-              label="Image URL"
-              placeholder="https://"
-              error={errors.imageUrl?.message}
-              {...register('imageUrl')}
-            />
-          ) : (
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="block w-full text-[15px] text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-[15px] file:font-semibold file:text-accent"
-            />
-          )}
-        </div>
+        <ImageSourceField
+          label="Cover photo (optional)"
+          urlRegistration={register('imageUrl')}
+          urlError={errors.imageUrl}
+          onSourceChange={setSource}
+          onFileChange={setFile}
+        />
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>

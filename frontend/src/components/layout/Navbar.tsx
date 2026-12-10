@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/auth'
 import { Button } from '../ui/Button'
 import ThemeToggle from '../ui/ThemeToggle'
+import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -41,9 +42,14 @@ export const Navbar = () => {
       <div className="flex items-center gap-2">
         <ThemeToggle />
         {user ? (
-          <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
-            Log out
-          </Button>
+          <>
+            <NavLink to="/profile" aria-label="Profile" className="rounded-full">
+              <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10 text-[15px]" />
+            </NavLink>
+            <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
+              Log out
+            </Button>
+          </>
         ) : (
           <>
             <Button

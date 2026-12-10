@@ -1,0 +1,44 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { getErrorMessage } from '../../api/errors'
+import { deleteUser } from '../../api/users'
+import type { AdminUser } from '../../types'
+import { Alert } from '../ui/Alert'
+import { Button } from '../ui/Button'
+import { Modal } from '../ui/Modal'
+
+type DeleteUserModalProps = {
+  user: AdminUser
+  onClose: () => void
+}
+
+export const DeleteUserModal = ({ user, onClose }: DeleteUserModalProps) => {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: () => deleteUser(user.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      onClose()
+    },
+  })
+
+  return (
+    <Modal title="Delete this user?" onClose={onClose}>
+      <div className="space-y-4">
+        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+        <p className="text-[15px] text-muted">
+          <span className="font-semibold text-label">{user.name}</span> and all of their books will
+          be removed permanently.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="danger" loading={mutation.isPending} onClick={() => mutation.mutate()}>
+            Delete
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
