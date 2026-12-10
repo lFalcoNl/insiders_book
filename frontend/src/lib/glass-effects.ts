@@ -22,16 +22,6 @@ const trackPointerGlow = () => {
   document.addEventListener('pointerout', (event) => {
     const glass = closestGlass(event.target)
     if (!glass || glass.contains(event.relatedTarget as Node | null)) return
-    const active = glass.querySelector<HTMLElement>('[aria-checked="true"]')
-    if (active) {
-      const rect = glass.getBoundingClientRect()
-      const target = active.getBoundingClientRect()
-      setGlow(
-        glass,
-        target.left - rect.left + target.width / 2,
-        target.top - rect.top + target.height / 2,
-      )
-    }
     glass.dataset.glow = 'off'
   })
 }
