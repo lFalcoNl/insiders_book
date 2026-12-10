@@ -8,7 +8,6 @@ import { z } from 'zod'
 import { register as registerUser } from '../api/auth'
 import { getErrorMessage, isConflictError } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
-import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { PasswordRules } from '../components/ui/PasswordRules'
@@ -43,6 +42,7 @@ export const RegisterPage = () => {
   const passwordField = register('password')
 
   const mutation = useMutation({
+    meta: { handlesConflict: true },
     mutationFn: registerUser,
     onError: (error) => {
       if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
@@ -66,9 +66,6 @@ export const RegisterPage = () => {
         className="space-y-3"
         noValidate
       >
-        {mutation.isError && !isConflictError(mutation.error) && (
-          <Alert message={getErrorMessage(mutation.error)} />
-        )}
         <Input
           label={t('Name')}
           autoComplete="name"

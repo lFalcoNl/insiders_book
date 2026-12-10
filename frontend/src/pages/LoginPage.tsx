@@ -5,9 +5,8 @@ import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { login } from '../api/auth'
-import { getErrorCode, getErrorMessage } from '../api/errors'
+import { getErrorCode } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
-import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -68,7 +67,6 @@ export const LoginPage = () => {
         className="space-y-3"
         noValidate
       >
-        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <Input
           label={t('Email')}
           type="email"

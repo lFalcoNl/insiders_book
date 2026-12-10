@@ -6,8 +6,6 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useShake } from '../../hooks/useShake'
 import { createBook, updateBook, type CreateBookPayload } from '../../api/books'
-import { getErrorMessage } from '../../api/errors'
-import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { ImageSourceField, type ImageSource } from '../ui/ImageSourceField'
@@ -70,7 +68,6 @@ export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
   return (
     <Modal title={isEditing ? t('Edit book') : t('Add a book')} onClose={onClose}>
       <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-4" noValidate>
-        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <Input label={t('Title')} error={errors.title?.message} {...register('title')} />
         <Input label={t('Author')} error={errors.author?.message} {...register('author')} />
 

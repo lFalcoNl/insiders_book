@@ -1,10 +1,8 @@
 import { t } from '../../i18n'
 import { useMutation } from '@tanstack/react-query'
 import { requestExchange } from '../../api/books'
-import { getErrorMessage } from '../../api/errors'
 import { useAuthStore } from '../../store/auth'
 import type { CatalogBook } from '../../types'
-import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { TextLink } from '../ui/TextLink'
 
@@ -45,7 +43,6 @@ export const RequestExchange = ({ book }: RequestExchangeProps) => {
 
   return (
     <div className="space-y-3">
-      {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
       <Button loading={mutation.isPending} onClick={() => mutation.mutate()}>
         {t('Request exchange')}
       </Button>

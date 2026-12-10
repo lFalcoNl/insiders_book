@@ -1,9 +1,7 @@
 import { t } from '../../i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteBook } from '../../api/books'
-import { getErrorMessage } from '../../api/errors'
 import type { Book } from '../../types'
-import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { toast } from '../../store/toast'
@@ -30,7 +28,6 @@ export const DeleteBookModal = ({ book, onClose, onDeleted }: DeleteBookModalPro
   return (
     <Modal title={t('Delete this book?')} onClose={onClose}>
       <div className="space-y-4">
-        {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <p className="text-subhead text-muted">
           {t('{title} by {author} will be removed permanently.', {
             title: book.title,
