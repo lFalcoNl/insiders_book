@@ -15,6 +15,7 @@ import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useAuthStore } from '../store/auth'
 import type { Profile } from '../types'
+import { toast } from '../store/toast'
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -57,6 +58,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     onSuccess: async (user) => {
       setUser(user)
       await queryClient.invalidateQueries({ queryKey: ['profile'] })
+      toast.success('Profile saved')
     },
   })
 
@@ -72,11 +74,6 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-3" noValidate>
       {mutation.isError && !isConflictError(mutation.error) && (
         <Alert message={getErrorMessage(mutation.error)} />
-      )}
-      {mutation.isSuccess && (
-        <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
-          Profile saved
-        </p>
       )}
       <Input label="Name" error={errors.name?.message} {...register('name')} />
       <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />

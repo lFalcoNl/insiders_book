@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/auth'
 
 export const apiClient = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL ?? 'http://localhost:4000'}/api`,
+  timeout: 60_000,
 })
 
 apiClient.interceptors.request.use((config) => {

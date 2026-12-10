@@ -13,6 +13,7 @@ import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Select } from '../ui/Select'
+import { toast } from '../../store/toast'
 
 const baseSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -66,6 +67,7 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
         : createUser({ ...values, password }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success(isEditing ? 'User updated' : 'User added')
       onClose()
     },
   })

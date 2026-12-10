@@ -6,6 +6,7 @@ import type { CatalogBook } from '../../types'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { TextLink } from '../ui/TextLink'
+import { toast } from '../../store/toast'
 
 type RequestExchangeProps = {
   book: CatalogBook
@@ -13,7 +14,10 @@ type RequestExchangeProps = {
 
 export const RequestExchange = ({ book }: RequestExchangeProps) => {
   const user = useAuthStore((state) => state.user)
-  const mutation = useMutation({ mutationFn: () => requestExchange(book.id) })
+  const mutation = useMutation({
+    mutationFn: () => requestExchange(book.id),
+    onSuccess: () => toast.success(`Request sent to ${book.owner.name}`),
+  })
 
   if (!user) {
     return (

@@ -12,6 +12,7 @@ import { Input } from '../ui/Input'
 import { ImageSourceField, type ImageSource } from '../ui/ImageSourceField'
 import { Modal } from '../ui/Modal'
 import type { Book } from '../../types'
+import { toast } from '../../store/toast'
 
 const bookSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(120),
@@ -52,6 +53,7 @@ export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
       book ? updateBook(book.id, payload) : createBook(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['books'] })
+      toast.success(book ? 'Book updated' : 'Book added')
       onClose()
     },
   })

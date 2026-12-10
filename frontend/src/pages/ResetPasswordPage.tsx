@@ -16,6 +16,7 @@ import { useShake } from '../hooks/useShake'
 import { isFieldValid } from '../lib/form'
 import { newPasswordSchema } from '../lib/validation'
 import { TextLink } from '../components/ui/TextLink'
+import { toast } from '../store/toast'
 
 const resetSchema = z
   .object({
@@ -47,7 +48,10 @@ export const ResetPasswordPage = () => {
 
   const mutation = useMutation({
     mutationFn: ({ password }: ResetForm) => resetPassword({ token, password }),
-    onSuccess: () => navigate('/login', { replace: true }),
+    onSuccess: () => {
+      toast.success('Password changed. Log in with the new password')
+      navigate('/login', { replace: true })
+    },
   })
 
   return (

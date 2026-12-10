@@ -5,6 +5,7 @@ import type { Book } from '../../types'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
+import { toast } from '../../store/toast'
 
 type DeleteBookModalProps = {
   book: Book
@@ -19,6 +20,7 @@ export const DeleteBookModal = ({ book, onClose, onDeleted }: DeleteBookModalPro
     mutationFn: () => deleteBook(book.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['books'] })
+      toast.success('Book deleted')
       onDeleted?.()
       onClose()
     },

@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { HttpError } from '../../lib/http-error';
 import { prisma } from '../../lib/prisma';
+import { removeUploadedFile } from '../../lib/uploads';
 import { toPublicUser } from './user.mapper';
 import type { CreateUserInput, UpdateUserInput } from './user.schema';
 
@@ -59,6 +60,16 @@ export const deleteUser = async (id: string, actorId: string) => {
   if (id === actorId) {
     throw new HttpError(400, 'You cannot delete your own account');
   }
-  await findUserOrThrow(id);
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { avatarUrl: true, books: { select: { imageUrl: true } } }
+  });
+  if (!user) {
+    throw new HttpError(404, 'User not found');
+  }
+
   await prisma.user.delete({ where: { id } });
+  await Promise.all(
+    [user.avatarUrl, ...user.books.map((book) => book.imageUrl)].map(removeUploadedFile)
+  );
 };

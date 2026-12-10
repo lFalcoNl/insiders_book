@@ -20,32 +20,6 @@ function Icon({ children, className, ...props }: IconProps) {
   )
 }
 
-export function PlusIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 5v14M5 12h14" />
-    </Icon>
-  )
-}
-
-export function PencilIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
-      <path d="m13.5 6.5 4 4" />
-    </Icon>
-  )
-}
-
-export function TrashIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M4 7h16M10 11v6M14 11v6" />
-      <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-    </Icon>
-  )
-}
-
 export function SignOutIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -55,11 +29,10 @@ export function SignOutIcon(props: IconProps) {
   )
 }
 
-export function ChecklistIcon(props: IconProps) {
+export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />
-      <path d="M11 6.5h9M11 12.5h9M11 18.5h9" />
+      <path d="M6 6l12 12M18 6L6 18" />
     </Icon>
   )
 }
@@ -68,14 +41,6 @@ export function CheckIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </Icon>
-  )
-}
-
-export function ChevronDownIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="m6 9 6 6 6-6" />
     </Icon>
   )
 }
