@@ -10,6 +10,7 @@ import { Button } from '../components/ui/Button'
 import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { usePageTitle } from '../hooks/usePageTitle'
 import type { Book } from '../types'
+import { ErrorState } from '../components/ui/ErrorState'
 
 export const MyBooksPage = () => {
   usePageTitle('My books')
@@ -20,6 +21,9 @@ export const MyBooksPage = () => {
     data: books,
     isPending,
     isError,
+    error,
+    refetch,
+    isRefetching,
   } = useQuery({ queryKey: ['books', 'mine'], queryFn: getMyBooks })
 
   const showSkeleton = useDelayedFlag(isPending)
@@ -35,7 +39,14 @@ export const MyBooksPage = () => {
       </div>
 
       {showSkeleton && <BookGridSkeleton />}
-      {isError && <p className="text-danger">Could not load your books. Try again later.</p>}
+      {isError && (
+        <ErrorState
+          title="Could not load your books"
+          error={error}
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+        />
+      )}
 
       {books?.length === 0 && (
         <div
