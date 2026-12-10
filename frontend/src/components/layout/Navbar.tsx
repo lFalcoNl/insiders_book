@@ -45,7 +45,7 @@ export const Navbar = () => {
 
   return (
     <header className="glass mx-auto flex max-w-5xl items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4 sm:gap-4 sm:pl-5">
-      <Logo compact={!user} />
+      <Logo />
       <nav aria-label={t('Main')} className="hidden items-center sm:flex">
         <NavItem to="/books" label={t('Books')} />
         {user && <NavItem to="/me/books" label={t('My books')} />}

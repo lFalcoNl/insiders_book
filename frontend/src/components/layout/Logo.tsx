@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 
-export const Logo = ({ compact = false }: { compact?: boolean }) => (
+export const Logo = () => (
   <Link
     to="/books"
+    aria-label="Book Exchange"
     className="flex min-w-0 items-center gap-2 text-body font-bold tracking-tight whitespace-nowrap text-label"
   >
     <svg
@@ -16,8 +17,6 @@ export const Logo = ({ compact = false }: { compact?: boolean }) => (
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
       <path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20" />
     </svg>
-    <span className={compact ? 'truncate max-sm:sr-only' : 'truncate max-[360px]:sr-only'}>
-      Book Exchange
-    </span>
+    <span className="truncate max-sm:sr-only">Book Exchange</span>
   </Link>
 )
