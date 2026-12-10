@@ -6,8 +6,11 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(8),
   JWT_EXPIRES_IN: z.string().default('7d'),
-  API_URL: z.string().default('http://localhost:4000'),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
+  API_URL: z.string().default(process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:4000'),
+  CLIENT_URL: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) => value.split(',').map((origin) => origin.trim().replace(/\/+$/, ''))),
   ADMIN_EMAIL: z.string().default('admin@bookexchange.dev'),
   ADMIN_PASSWORD: z.string().default('Admin12345'),
   BREVO_API_KEY: z.string().optional(),
