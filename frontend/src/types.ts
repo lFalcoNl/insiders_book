@@ -39,3 +39,16 @@ export type BooksPage = {
 }
 
 export type AdminUser = User & { booksCount: number }
+
+export type IncomingRequest = {
+  id: string
+  createdAt: string
+  book: Pick<Book, 'id' | 'title' | 'author'>
+  requester: { id: string; name: string; email: string }
+}
+
+export type Profile = {
+  user: User
+  booksCount: number
+  incomingRequests: IncomingRequest[]
+}

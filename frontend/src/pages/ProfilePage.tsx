@@ -1,0 +1,150 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { getErrorMessage } from '../api/errors'
+import { getProfile, updateProfile } from '../api/profile'
+import { Avatar } from '../components/layout/Avatar'
+import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
+import { ImageSourceField, type ImageSource } from '../components/ui/ImageSourceField'
+import { Input } from '../components/ui/Input'
+import { useAuthStore } from '../store/auth'
+import type { Profile } from '../types'
+
+const profileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
+  email: z.email('Enter a valid email'),
+  avatarUrl: z.union([z.literal(''), z.url('Enter a valid image URL')]),
+})
+
+type ProfileForm = z.infer<typeof profileSchema>
+
+const Stat = ({ label, value }: { label: string; value: number }) => (
+  <div data-glass-content className="rounded-group bg-surface px-5 py-4">
+    <p className="text-[13px] text-muted">{label}</p>
+    <p className="text-[34px] leading-[41px] font-bold tracking-tight">{value}</p>
+  </div>
+)
+
+const ProfileEditor = ({ profile }: { profile: Profile }) => {
+  const queryClient = useQueryClient()
+  const setUser = useAuthStore((state) => state.setUser)
+  const [source, setSource] = useState<ImageSource>('url')
+  const [file, setFile] = useState<File | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ProfileForm>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { name: profile.user.name, email: profile.user.email, avatarUrl: '' },
+  })
+
+  const mutation = useMutation({
+    mutationFn: updateProfile,
+    onSuccess: async (user) => {
+      setUser(user)
+      await queryClient.invalidateQueries({ queryKey: ['profile'] })
+    },
+  })
+
+  const onSubmit = ({ name, email, avatarUrl }: ProfileForm) =>
+    mutation.mutate({
+      name,
+      email,
+      avatarUrl: source === 'url' ? avatarUrl : undefined,
+      image: source === 'file' && file ? file : undefined,
+    })
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
+      {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+      {mutation.isSuccess && (
+        <p role="status" className="rounded-group bg-success/10 px-4 py-3 text-[15px] text-success">
+          Profile saved
+        </p>
+      )}
+      <Input label="Name" error={errors.name?.message} {...register('name')} />
+      <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
+      <ImageSourceField
+        label="Avatar (optional)"
+        urlRegistration={register('avatarUrl')}
+        urlError={errors.avatarUrl}
+        onSourceChange={setSource}
+        onFileChange={setFile}
+      />
+      <Button type="submit" loading={mutation.isPending} className="mt-2">
+        Save changes
+      </Button>
+    </form>
+  )
+}
+
+export const ProfilePage = () => {
+  const {
+    data: profile,
+    isPending,
+    isError,
+  } = useQuery({ queryKey: ['profile'], queryFn: getProfile })
+
+  if (isPending) return <p className="text-muted">Loading profile...</p>
+  if (isError) return <p className="text-danger">Could not load your profile. Try again later.</p>
+
+  const { user, booksCount, incomingRequests } = profile
+
+  return (
+    <section className="space-y-10">
+      <div className="flex items-center gap-4">
+        <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-16 text-2xl" />
+        <div>
+          <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{user.name}</h1>
+          <p className="text-[15px] text-muted">{user.email}</p>
+        </div>
+      </div>
+
+      <div className="grid max-w-md grid-cols-2 gap-4">
+        <Stat label="Books" value={booksCount} />
+        <Stat label="Requests" value={incomingRequests.length} />
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 className="mb-4 text-xl font-bold tracking-tight">Edit profile</h2>
+          <ProfileEditor key={user.id} profile={profile} />
+        </div>
+
+        <div>
+          <h2 className="mb-4 text-xl font-bold tracking-tight">Incoming exchange requests</h2>
+          {incomingRequests.length === 0 ? (
+            <p
+              data-glass-content
+              className="rounded-group bg-surface px-4 py-8 text-center text-[15px] text-muted"
+            >
+              Nobody has requested your books yet
+            </p>
+          ) : (
+            <ul
+              data-glass-content
+              className="divide-y divide-separator overflow-hidden rounded-group bg-surface"
+            >
+              {incomingRequests.map((request) => (
+                <li key={request.id} className="px-4 py-3 text-[15px]">
+                  <p>
+                    <span className="font-semibold">{request.requester.name}</span> wants{' '}
+                    <span className="font-semibold">{request.book.title}</span>
+                  </p>
+                  <p className="text-[13px] text-muted">
+                    {request.requester.email} · {new Date(request.createdAt).toLocaleDateString()}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

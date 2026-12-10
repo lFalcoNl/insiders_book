@@ -6,6 +6,7 @@ import { BookDetailsPage } from './pages/BookDetailsPage'
 import { BooksPage } from './pages/BooksPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyBooksPage } from './pages/MyBooksPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { GuestRoute } from './routes/GuestRoute'
 import { ProtectedRoute } from './routes/ProtectedRoute'
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/books/:id" element={<BookDetailsPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/me/books" element={<MyBooksPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
           <Route element={<ProtectedRoute role="ADMIN" />}>
             <Route path="/admin" element={<AdminPage />} />
