@@ -1,7 +1,8 @@
+import { Prisma } from '../../generated/prisma/client';
 import { HttpError } from '../../lib/http-error';
 import { prisma } from '../../lib/prisma';
 import { removeImage, saveImage, type UploadedImage } from '../../lib/images';
-import type { CreateBookInput, ListBooksQuery } from './book.schema';
+import type { BookSort, CreateBookInput, ListBooksQuery } from './book.schema';
 
 export const listUserBooks = (ownerId: string) =>
   prisma.book.findMany({ where: { ownerId }, orderBy: { createdAt: 'desc' } });
@@ -10,11 +11,24 @@ const ownerSelect = { select: { id: true, name: true } } as const;
 
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
 
-const findPageOfBookIds = async (pattern: string, limit: number, offset: number) => {
+const ORDER_BY: Record<BookSort, Prisma.Sql> = {
+  title: Prisma.sql`LOWER(title), LOWER(author), id`,
+  'title-desc': Prisma.sql`LOWER(title) DESC, LOWER(author) DESC, id`,
+  author: Prisma.sql`LOWER(author), LOWER(title), id`,
+  newest: Prisma.sql`"createdAt" DESC, id`,
+  oldest: Prisma.sql`"createdAt", id`
+};
+
+const findPageOfBookIds = async (
+  pattern: string,
+  sort: BookSort,
+  limit: number,
+  offset: number
+) => {
   const rows = await prisma.$queryRaw<{ id: string }[]>`
     SELECT id FROM "Book"
     WHERE title ILIKE ${pattern} OR author ILIKE ${pattern}
-    ORDER BY LOWER(title), LOWER(author), id
+    ORDER BY ${ORDER_BY[sort]}
     LIMIT ${limit} OFFSET ${offset}`;
   return rows.map((row) => row.id);
 };
@@ -26,11 +40,11 @@ const countMatchingBooks = async (pattern: string) => {
   return Number(row.count);
 };
 
-export const listBooks = async ({ search, page, limit }: ListBooksQuery) => {
+export const listBooks = async ({ search, sort, page, limit }: ListBooksQuery) => {
   const pattern = `%${escapeLike(search ?? '')}%`;
 
   const [ids, total] = await Promise.all([
-    findPageOfBookIds(pattern, limit, (page - 1) * limit),
+    findPageOfBookIds(pattern, sort, limit, (page - 1) * limit),
     countMatchingBooks(pattern)
   ]);
 
