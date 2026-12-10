@@ -42,7 +42,7 @@ export const Navbar = () => {
   }
 
   return (
-    <header className="glass mx-auto flex max-w-5xl items-center gap-4 rounded-full py-1.5 pr-1.5 pl-5">
+    <header className="glass mx-auto flex max-w-5xl items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4 sm:gap-4 sm:pl-5">
       <Logo />
       <nav aria-label="Main" className="hidden items-center sm:flex">
         <NavItem to="/books" label="Books" />
@@ -77,7 +77,9 @@ export const Navbar = () => {
                 Log in
               </LinkButton>
             </span>
-            <LinkButton to="/register">Sign up</LinkButton>
+            <LinkButton to="/register" className="max-sm:px-4">
+              Sign up
+            </LinkButton>
           </>
         )}
       </div>

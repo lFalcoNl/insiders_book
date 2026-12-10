@@ -489,17 +489,24 @@ input:-webkit-autofill:focus {
   }
 }
 
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: spinner 700ms linear infinite;
+.feather-loader__feather {
+  opacity: 0.18;
+  animation: feather-loader 900ms linear infinite;
+  animation-delay: calc(900ms * var(--i) / var(--n) - 900ms);
 }
 
-@keyframes spinner {
-  to {
-    transform: rotate(360deg);
+@keyframes feather-loader {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feather-loader__feather {
+    animation-duration: 2400ms;
+    animation-delay: calc(2400ms * var(--i) / var(--n) - 2400ms);
   }
 }
