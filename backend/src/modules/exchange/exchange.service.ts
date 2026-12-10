@@ -1,3 +1,4 @@
+import { Prisma } from '../../generated/prisma/client';
 import { HttpError } from '../../lib/http-error';
 import { sendMail } from '../../lib/mailer';
 import { prisma } from '../../lib/prisma';
@@ -22,9 +23,14 @@ export const requestExchange = async (bookId: string, requesterId: string) => {
     include: { books: { orderBy: { title: 'asc' }, select: { title: true, author: true } } }
   });
 
-  const request = await prisma.exchangeRequest.create({
-    data: { bookId, requesterId, ownerId: book.ownerId }
-  });
+  const request = await prisma.exchangeRequest
+    .create({ data: { bookId, requesterId, ownerId: book.ownerId } })
+    .catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new HttpError(409, 'You have already requested this book');
+      }
+      throw error;
+    });
 
   try {
     await sendMail({

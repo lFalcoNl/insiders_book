@@ -56,6 +56,7 @@ model ExchangeRequest {
   ownerId     String
   owner       User     @relation("Owner", fields: [ownerId], references: [id], onDelete: Cascade)
 
+  @@unique([bookId, requesterId])
   @@index([ownerId])
   @@index([requesterId])
 }
