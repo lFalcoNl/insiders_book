@@ -1,7 +1,15 @@
 import fs from 'node:fs/promises';
 import type { Request, Response } from 'express';
 import * as bookService from './book.service';
-import { createBookSchema } from './book.schema';
+import { createBookSchema, listBooksQuerySchema } from './book.schema';
+
+export const listBooks = async (req: Request, res: Response) => {
+  res.json(await bookService.listBooks(listBooksQuerySchema.parse(req.query)));
+};
+
+export const getBook = async (req: Request<{ id: string }>, res: Response) => {
+  res.json(await bookService.getBook(req.params.id));
+};
 
 export const listMyBooks = async (req: Request, res: Response) => {
   res.json(await bookService.listUserBooks(req.user!.id));
