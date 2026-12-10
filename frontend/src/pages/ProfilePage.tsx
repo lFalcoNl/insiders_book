@@ -64,7 +64,7 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
       {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
       {mutation.isSuccess && (
-        <p role="status" className="rounded-group bg-success/10 px-4 py-3 text-[15px] text-success">
+        <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
           Profile saved
         </p>
       )}

@@ -36,7 +36,7 @@ export const RequestExchange = ({ book }: RequestExchangeProps) => {
 
   if (mutation.isSuccess) {
     return (
-      <p role="status" className="rounded-group bg-success/10 px-4 py-3 text-[15px] text-success">
+      <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
         Request sent. {book.owner.name} received your contacts and your list of books.
       </p>
     )

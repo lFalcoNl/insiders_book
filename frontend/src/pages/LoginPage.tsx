@@ -70,6 +70,11 @@ export const LoginPage = () => {
           error={errors.password?.message}
           {...register('password')}
         />
+        <div className="text-right">
+          <Link to="/forgot-password" className="text-[15px] font-medium text-accent">
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">
           Log in
         </Button>
