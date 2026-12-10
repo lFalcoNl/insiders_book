@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { liquidSpring } from '../../lib/motion'
 import { useAuthStore } from '../../store/auth'
 import { Button } from '../ui/Button'
+import { SignOutIcon } from '../ui/Icons'
 import ThemeToggle from '../ui/ThemeToggle'
 import { Avatar } from './Avatar'
 import { Logo } from './Logo'
@@ -39,9 +40,9 @@ export const Navbar = () => {
   }
 
   return (
-    <header className="glass mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 rounded-[28px] py-1.5 pr-1.5 pl-5 sm:flex-nowrap sm:rounded-full">
+    <header className="glass mx-auto flex max-w-5xl items-center gap-4 rounded-full py-1.5 pr-1.5 pl-5">
       <Logo />
-      <nav className="order-last flex w-full items-center justify-center pb-1 sm:order-none sm:w-auto sm:justify-start sm:pb-0">
+      <nav aria-label="Main" className="hidden items-center sm:flex">
         <NavItem to="/books" label="Books" />
         {user && <NavItem to="/me/books" label="My books" />}
         {user?.role === 'ADMIN' && <NavItem to="/admin" label="Admin" />}
@@ -50,22 +51,34 @@ export const Navbar = () => {
         <ThemeToggle />
         {user ? (
           <>
-            <NavLink to="/profile" aria-label="Profile" className="rounded-full">
+            <NavLink to="/profile" aria-label="Profile" className="hidden rounded-full sm:block">
               <Avatar name={user.name} avatarUrl={user.avatarUrl} className="size-10" />
             </NavLink>
-            <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
-              Log out
-            </Button>
+            <span className="hidden sm:block">
+              <Button variant="secondary" onClick={handleLogout} className="min-h-10 px-4 py-2">
+                Log out
+              </Button>
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="grid size-11 place-items-center rounded-full bg-fill text-muted transition active:scale-90 sm:hidden"
+            >
+              <SignOutIcon className="size-5" />
+            </button>
           </>
         ) : (
           <>
-            <Button
-              variant="secondary"
-              onClick={() => navigate('/login')}
-              className="min-h-10 px-4 py-2"
-            >
-              Log in
-            </Button>
+            <span className="hidden sm:block">
+              <Button
+                variant="secondary"
+                onClick={() => navigate('/login')}
+                className="min-h-10 px-4 py-2"
+              >
+                Log in
+              </Button>
+            </span>
             <Button onClick={() => navigate('/register')} className="min-h-10 px-4 py-2">
               Sign up
             </Button>

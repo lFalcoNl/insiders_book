@@ -7,6 +7,7 @@ import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import Falcon from '../components/mascot/Falcon'
 import { Button } from '../components/ui/Button'
+import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { usePageTitle } from '../hooks/usePageTitle'
 import type { Book } from '../types'
 
@@ -20,6 +21,8 @@ export const MyBooksPage = () => {
     isError,
   } = useQuery({ queryKey: ['books', 'mine'], queryFn: getMyBooks })
 
+  const showSkeleton = useDelayedFlag(isPending)
+
   return (
     <section>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -30,7 +33,7 @@ export const MyBooksPage = () => {
         <Button onClick={() => setIsAdding(true)}>Add book</Button>
       </div>
 
-      {isPending && <BookGridSkeleton />}
+      {showSkeleton && <BookGridSkeleton />}
       {isError && <p className="text-danger">Could not load your books. Try again later.</p>}
 
       {books?.length === 0 && (

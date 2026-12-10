@@ -132,3 +132,40 @@ export function AlertIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function BooksIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 6.5C10.3 5.2 7.9 4.5 4 4.5v13c3.9 0 6.3.7 8 2 1.7-1.3 4.1-2 8-2v-13c-3.9 0-6.3.7-8 2Z" />
+      <path d="M12 6.5v13" />
+    </Icon>
+  )
+}
+
+export function ShelfIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 4h3v15H5zM10 4h3v15h-3z" />
+      <path d="m15.2 5.2 2.9-.8 3.4 13.5-2.9.8z" />
+      <path d="M3 20h18" />
+    </Icon>
+  )
+}
+
+export function ShieldIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6Z" />
+      <path d="m9.2 12 2 2 3.8-4" />
+    </Icon>
+  )
+}
+
+export function UserIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="8.5" r="3.8" />
+      <path d="M4.5 20c.9-3.6 3.9-5.8 7.5-5.8s6.6 2.2 7.5 5.8" />
+    </Icon>
+  )
+}
