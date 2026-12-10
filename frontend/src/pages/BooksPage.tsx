@@ -79,8 +79,8 @@ export const BooksPage = () => {
         <p className="mb-5 text-subhead text-muted">
           {t('Find a book and ask its owner for an exchange')}
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="w-full sm:max-w-md">
+        <div className="flex flex-col gap-3 lg:flex-row">
+          <div className="w-full lg:max-w-md">
             <SearchInput
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
