@@ -2,6 +2,8 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
+import { errorHandler } from './middleware/error-handler';
+import { authRouter } from './modules/auth/auth.routes';
 
 export const app = express();
 
@@ -12,3 +14,7 @@ app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
+
+app.use('/api/auth', authRouter);
+
+app.use(errorHandler);
