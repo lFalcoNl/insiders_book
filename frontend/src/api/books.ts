@@ -45,16 +45,24 @@ export type BookSort = keyof typeof BOOK_SORTS
 export const isBookSort = (value: string | null): value is BookSort =>
   value !== null && value in BOOK_SORTS
 
+export const PAGE_SIZES = { '12': '12', '24': '24', '48': '48' } as const
+
+export type PageSize = keyof typeof PAGE_SIZES
+
+export const isPageSize = (value: string | null): value is PageSize =>
+  value !== null && value in PAGE_SIZES
+
 export type BooksQuery = {
   search: string
   sort: BookSort
+  pageSize: PageSize
   page: number
 }
 
-export const getBooks = async ({ search, sort, page }: BooksQuery): Promise<BooksPage> =>
+export const getBooks = async ({ search, sort, pageSize, page }: BooksQuery): Promise<BooksPage> =>
   (
     await apiClient.get<BooksPage>('/books', {
-      params: { search: search || undefined, sort, page },
+      params: { search: search || undefined, sort, limit: pageSize, page },
     })
   ).data
 

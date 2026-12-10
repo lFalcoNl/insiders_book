@@ -1,11 +1,19 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { getBooks, isBookSort, type BookSort } from '../api/books'
+import {
+  BOOK_SORTS,
+  getBooks,
+  isBookSort,
+  isPageSize,
+  PAGE_SIZES,
+  type BookSort,
+  type PageSize,
+} from '../api/books'
 import { BookCard } from '../components/books/BookCard'
-import { BookSortSelect } from '../components/books/BookSortSelect'
 import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { Pagination } from '../components/ui/Pagination'
+import { PillSelect } from '../components/ui/PillSelect'
 import { SearchInput } from '../components/ui/SearchInput'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useDelayedFlag } from '../hooks/useDelayedFlag'
@@ -18,13 +26,21 @@ export const BooksPage = () => {
   const search = searchParams.get('search') ?? ''
   const sortParam = searchParams.get('sort')
   const sort: BookSort = isBookSort(sortParam) ? sortParam : 'title'
+  const pageSizeParam = searchParams.get('limit')
+  const pageSize: PageSize = isPageSize(pageSizeParam) ? pageSizeParam : '12'
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
 
-  const updateParams = (next: { search?: string; sort?: BookSort; page?: number }) => {
-    const merged = { search, sort, page: 1, ...next }
+  const updateParams = (next: {
+    search?: string
+    sort?: BookSort
+    pageSize?: PageSize
+    page?: number
+  }) => {
+    const merged = { search, sort, pageSize, page: 1, ...next }
     setSearchParams({
       ...(merged.search && { search: merged.search }),
       ...(merged.sort !== 'title' && { sort: merged.sort }),
+      ...(merged.pageSize !== '12' && { limit: merged.pageSize }),
       ...(merged.page > 1 && { page: String(merged.page) }),
     })
   }
@@ -37,12 +53,13 @@ export const BooksPage = () => {
     setSearchParams({
       ...(debouncedSearch && { search: debouncedSearch }),
       ...(sort !== 'title' && { sort }),
+      ...(pageSize !== '12' && { limit: pageSize }),
     })
-  }, [debouncedSearch, search, sort, setSearchParams])
+  }, [debouncedSearch, search, sort, pageSize, setSearchParams])
 
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useQuery({
-    queryKey: ['books', 'catalog', search, sort, page],
-    queryFn: () => getBooks({ search, sort, page }),
+    queryKey: ['books', 'catalog', search, sort, pageSize, page],
+    queryFn: () => getBooks({ search, sort, pageSize, page }),
     placeholderData: keepPreviousData,
   })
 
@@ -69,7 +86,20 @@ export const BooksPage = () => {
               aria-label="Search books"
             />
           </div>
-          <BookSortSelect value={sort} onChange={(nextSort) => updateParams({ sort: nextSort })} />
+          <div className="flex gap-3">
+            <PillSelect
+              label="Sort by"
+              value={sort}
+              options={BOOK_SORTS}
+              onChange={(nextSort) => updateParams({ sort: nextSort })}
+            />
+            <PillSelect
+              label="Show"
+              value={pageSize}
+              options={PAGE_SIZES}
+              onChange={(nextSize) => updateParams({ pageSize: nextSize })}
+            />
+          </div>
         </div>
       </div>
 
