@@ -32,7 +32,11 @@ export const AddBookModal = ({ onClose }: AddBookModalProps) => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<BookForm>({ resolver: zodResolver(bookSchema), defaultValues: { imageUrl: '' } })
+  } = useForm<BookForm>({
+    mode: 'onTouched',
+    resolver: zodResolver(bookSchema),
+    defaultValues: { imageUrl: '' },
+  })
 
   const mutation = useMutation({
     mutationFn: createBook,

@@ -3,10 +3,11 @@ import { forwardRef, type InputHTMLAttributes } from 'react'
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
   error?: string
+  hint?: string
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, id, className = '', ...props }, ref) => {
+  ({ label, error, hint, id, className = '', ...props }, ref) => {
     const inputId = id ?? props.name
 
     return (
@@ -28,7 +29,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
         </label>
-        {error && <p className="px-4 pt-1.5 text-[13px] leading-[18px] text-danger">{error}</p>}
+        {error ? (
+          <p className="px-4 pt-1.5 text-[13px] leading-[18px] text-danger">{error}</p>
+        ) : (
+          hint && <p className="px-4 pt-1.5 text-[13px] leading-[18px] text-muted">{hint}</p>
+        )}
       </div>
     )
   },

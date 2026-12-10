@@ -112,6 +112,15 @@ input:focus-visible {
   outline: none;
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--label);
+  box-shadow: 0 0 0 1000px var(--row) inset;
+  caret-color: var(--label);
+  transition: background-color 9999s ease-out;
+}
+
 .icon {
   width: 20px;
   height: 20px;

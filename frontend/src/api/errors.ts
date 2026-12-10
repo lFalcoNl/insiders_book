@@ -11,3 +11,6 @@ export const getErrorMessage = (error: unknown): string => {
   }
   return 'Something went wrong'
 }
+
+export const isConflictError = (error: unknown): boolean =>
+  axios.isAxiosError(error) && error.response?.status === 409

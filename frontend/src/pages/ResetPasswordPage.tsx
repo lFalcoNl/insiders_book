@@ -32,7 +32,7 @@ export const ResetPasswordPage = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResetForm>({ resolver: zodResolver(resetSchema) })
+  } = useForm<ResetForm>({ mode: 'onTouched', resolver: zodResolver(resetSchema) })
 
   const mutation = useMutation({
     mutationFn: ({ password }: ResetForm) => resetPassword({ token, password }),
@@ -58,6 +58,7 @@ export const ResetPasswordPage = () => {
             label="New password"
             type="password"
             autoComplete="new-password"
+            hint="Use at least 8 characters"
             error={errors.password?.message}
             {...register('password')}
           />

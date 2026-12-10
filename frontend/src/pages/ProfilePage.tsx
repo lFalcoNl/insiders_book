@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { getErrorMessage } from '../api/errors'
+import { getErrorMessage, isConflictError } from '../api/errors'
 import { getProfile, updateProfile } from '../api/profile'
 import { Avatar } from '../components/layout/Avatar'
 import { Alert } from '../components/ui/Alert'
@@ -38,13 +38,18 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<ProfileForm>({
+    mode: 'onTouched',
     resolver: zodResolver(profileSchema),
     defaultValues: { name: profile.user.name, email: profile.user.email, avatarUrl: '' },
   })
 
   const mutation = useMutation({
+    onError: (error) => {
+      if (isConflictError(error)) setError('email', { message: getErrorMessage(error) })
+    },
     mutationFn: updateProfile,
     onSuccess: async (user) => {
       setUser(user)
@@ -62,7 +67,9 @@ const ProfileEditor = ({ profile }: { profile: Profile }) => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
-      {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
+      {mutation.isError && !isConflictError(mutation.error) && (
+        <Alert message={getErrorMessage(mutation.error)} />
+      )}
       {mutation.isSuccess && (
         <p role="status" className="rounded-group bg-success/15 px-4 py-3 text-[15px] text-label">
           Profile saved

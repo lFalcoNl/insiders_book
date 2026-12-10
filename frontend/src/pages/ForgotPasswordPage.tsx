@@ -22,7 +22,7 @@ export const ForgotPasswordPage = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ForgotForm>({ resolver: zodResolver(forgotSchema) })
+  } = useForm<ForgotForm>({ mode: 'onTouched', resolver: zodResolver(forgotSchema) })
 
   const mutation = useMutation({
     mutationFn: ({ email }: ForgotForm) => requestPasswordReset(email),

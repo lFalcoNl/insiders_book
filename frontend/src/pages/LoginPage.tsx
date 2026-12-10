@@ -30,7 +30,7 @@ export const LoginPage = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
+  } = useForm<LoginForm>({ mode: 'onTouched', resolver: zodResolver(loginSchema) })
 
   const mutation = useMutation({
     mutationFn: login,
