@@ -1,7 +1,15 @@
+import { motion } from 'motion/react'
+
 const SKELETON_COUNT = 8
 
 export const BookGridSkeleton = () => (
-  <div aria-hidden className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+  <motion.div
+    aria-hidden
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.3 }}
+    className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+  >
     {Array.from({ length: SKELETON_COUNT }, (_, index) => (
       <div key={index} className="animate-pulse overflow-hidden rounded-group bg-surface">
         <div className="aspect-3/4 bg-fill" />
@@ -11,5 +19,5 @@ export const BookGridSkeleton = () => (
         </div>
       </div>
     ))}
-  </div>
+  </motion.div>
 )

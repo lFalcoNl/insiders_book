@@ -16,6 +16,6 @@ export const Logo = () => (
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
       <path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20" />
     </svg>
-    <span className="hidden sm:inline">Book Exchange</span>
+    <span>Book Exchange</span>
   </Link>
 )

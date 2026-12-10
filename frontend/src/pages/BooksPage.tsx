@@ -7,6 +7,7 @@ import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { Pagination } from '../components/ui/Pagination'
 import { SearchInput } from '../components/ui/SearchInput'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 export const BooksPage = () => {
@@ -34,6 +35,8 @@ export const BooksPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const showSkeleton = useDelayedFlag(isPending)
+
   return (
     <section>
       <div className="mb-8">
@@ -49,7 +52,7 @@ export const BooksPage = () => {
         </div>
       </div>
 
-      {isPending && <BookGridSkeleton />}
+      {showSkeleton && <BookGridSkeleton />}
       {isError && <p className="text-danger">Could not load books. Try again later.</p>}
 
       {data && data.items.length === 0 && (
