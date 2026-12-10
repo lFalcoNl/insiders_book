@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -53,7 +54,7 @@ export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
       book ? updateBook(book.id, payload) : createBook(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['books'] })
-      toast.success(book ? 'Book updated' : 'Book added')
+      toast.success(book ? t('Book updated') : t('Book added'))
       onClose()
     },
   })
@@ -67,14 +68,14 @@ export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
     })
 
   return (
-    <Modal title={isEditing ? 'Edit book' : 'Add a book'} onClose={onClose}>
+    <Modal title={isEditing ? t('Edit book') : t('Add a book')} onClose={onClose}>
       <form ref={scope} onSubmit={handleSubmit(onSubmit, shake)} className="space-y-4" noValidate>
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
-        <Input label="Title" error={errors.title?.message} {...register('title')} />
-        <Input label="Author" error={errors.author?.message} {...register('author')} />
+        <Input label={t('Title')} error={errors.title?.message} {...register('title')} />
+        <Input label={t('Author')} error={errors.author?.message} {...register('author')} />
 
         <ImageSourceField
-          label="Cover photo (optional)"
+          label={t('Cover photo (optional)')}
           urlRegistration={register('imageUrl')}
           urlError={errors.imageUrl}
           onSourceChange={setSource}
@@ -83,10 +84,10 @@ export const BookFormModal = ({ book, onClose }: BookFormModalProps) => {
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button type="submit" loading={mutation.isPending}>
-            {isEditing ? 'Save changes' : 'Add book'}
+            {isEditing ? t('Save changes') : t('Add book')}
           </Button>
         </div>
       </form>

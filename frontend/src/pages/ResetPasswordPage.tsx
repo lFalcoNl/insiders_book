@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -56,12 +57,16 @@ export const ResetPasswordPage = () => {
 
   return (
     <AuthCard
-      title="New password"
-      subtitle="Choose a password you have not used before"
-      footer={<TextLink to="/login">Back to log in</TextLink>}
+      title={t('New password')}
+      subtitle={t('Choose a password you have not used before')}
+      footer={<TextLink to="/login">{t('Back to log in')}</TextLink>}
     >
       {!token ? (
-        <Alert message="This reset link is incomplete. Request a new one from the forgot password page." />
+        <Alert
+          message={t(
+            'This reset link is incomplete. Request a new one from the forgot password page.',
+          )}
+        />
       ) : (
         <form
           ref={scope}
@@ -72,10 +77,10 @@ export const ResetPasswordPage = () => {
           {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
           <div>
             <Input
-              label="New password"
+              label={t('New password')}
               type="password"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t('At least 8 characters')}
               error={errors.password?.message}
               valid={isFieldValid(form, 'password')}
               hideErrorText
@@ -89,7 +94,7 @@ export const ResetPasswordPage = () => {
             <PasswordRules value={password} visible={isPasswordFocused || password.length > 0} />
           </div>
           <Input
-            label="Repeat password"
+            label={t('Repeat password')}
             type="password"
             autoComplete="new-password"
             error={errors.confirmPassword?.message}
@@ -97,7 +102,7 @@ export const ResetPasswordPage = () => {
             {...register('confirmPassword')}
           />
           <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
-            Update password
+            {t('Update password')}
           </Button>
         </form>
       )}

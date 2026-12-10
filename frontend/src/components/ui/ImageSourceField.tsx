@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useState } from 'react'
 import type { FieldError, UseFormRegisterReturn } from 'react-hook-form'
 import { checkImage, IMAGE_TYPES, shrinkImage } from '../../lib/image'
@@ -66,13 +67,13 @@ export const ImageSourceField = ({
               source === value ? 'bg-surface text-label shadow-sm' : 'text-muted hover:text-label'
             }`}
           >
-            {optionLabel}
+            {t(optionLabel)}
           </button>
         ))}
       </div>
       {source === 'url' ? (
         <Input
-          label="Image URL"
+          label={t('Image URL')}
           placeholder="https://"
           error={urlError?.message}
           {...urlRegistration}
@@ -87,7 +88,7 @@ export const ImageSourceField = ({
             className="block w-full text-subhead text-muted file:mr-3 file:rounded-full file:border-0 file:bg-fill file:px-4 file:py-2 file:text-subhead file:font-semibold file:text-accent"
           />
           <p className={`px-1 text-footnote ${fileError ? 'text-danger' : 'text-muted'}`}>
-            {fileError ?? 'JPEG, PNG or WebP, up to 5 MB'}
+            {fileError ?? t('JPEG, PNG or WebP, up to 5 MB')}
           </p>
         </div>
       )}

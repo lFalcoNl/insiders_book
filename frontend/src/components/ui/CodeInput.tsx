@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
 
 type CodeInputProps = {
@@ -66,7 +67,7 @@ export const CodeInput = ({
   }
 
   return (
-    <div className="flex justify-between gap-2" role="group" aria-label="Confirmation code">
+    <div className="flex justify-between gap-2" role="group" aria-label={t('Confirmation code')}>
       {digits.map((digit, index) => (
         <input
           key={index}
@@ -78,7 +79,7 @@ export const CodeInput = ({
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
           maxLength={length}
           disabled={disabled}
-          aria-label={`Digit ${index + 1}`}
+          aria-label={t('Digit {number}', { number: index + 1 })}
           aria-invalid={invalid}
           onChange={(event) => handleInput(index, event.target.value)}
           onKeyDown={(event) => handleKeyDown(index, event)}

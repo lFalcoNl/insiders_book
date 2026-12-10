@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { liquidSpring } from '../../lib/motion'
 import { useToastStore, type ToastTone } from '../../store/toast'
@@ -38,9 +39,9 @@ export const Toaster = () => {
               >
                 <Icon className="size-4" />
               </span>
-              <p className="min-w-0 flex-1 text-subhead text-label">{message}</p>
+              <p className="min-w-0 flex-1 text-subhead text-label">{t(message)}</p>
               <IconButton
-                label="Dismiss"
+                label={t('Dismiss')}
                 size="sm"
                 onClick={() => dismiss(id)}
                 icon={<CloseIcon className="size-4" />}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { glassPress } from '../../lib/motion'
@@ -91,7 +92,7 @@ function ThemeToggle() {
       className="theme-toggle glass"
       data-open={isOpen}
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={t('Theme')}
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse') {
           setIsOpen(false)
@@ -112,8 +113,8 @@ function ThemeToggle() {
             type="button"
             role="radio"
             aria-checked={isActive}
-            aria-label={label}
-            title={label}
+            aria-label={t(label)}
+            title={t(label)}
             onClick={() => handleSelect(value)}
             {...glassPress}
           >

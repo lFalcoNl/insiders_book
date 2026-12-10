@@ -1,3 +1,5 @@
+import { countBooks } from '../i18n'
+import { t } from '../i18n'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -73,28 +75,28 @@ export const BooksPage = () => {
   return (
     <section>
       <div className="mb-8">
-        <h1 className="text-large-title leading-[41px] font-bold tracking-tight">Books</h1>
+        <h1 className="text-large-title leading-[41px] font-bold tracking-tight">{t('Books')}</h1>
         <p className="mb-5 text-subhead text-muted">
-          Find a book and ask its owner for an exchange
+          {t('Find a book and ask its owner for an exchange')}
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="w-full sm:max-w-md">
             <SearchInput
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search by title or author"
-              aria-label="Search books"
+              placeholder={t('Search by title or author')}
+              aria-label={t('Search books')}
             />
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <PillSelect
-              label="Sort by"
+              label={t('Sort by')}
               value={sort}
               options={BOOK_SORTS}
               onChange={(nextSort) => updateParams({ sort: nextSort })}
             />
             <PillSelect
-              label="Show"
+              label={t('Show')}
               value={pageSize}
               options={PAGE_SIZES}
               onChange={(nextSize) => updateParams({ pageSize: nextSize })}
@@ -106,7 +108,7 @@ export const BooksPage = () => {
       {showSkeleton && <BookGridSkeleton />}
       {isError && (
         <ErrorState
-          title="Could not load books"
+          title={t('Could not load books')}
           error={error}
           onRetry={() => refetch()}
           isRetrying={isRefetching}
@@ -115,17 +117,17 @@ export const BooksPage = () => {
 
       {data && data.items.length === 0 && (
         <div data-glass-content className="rounded-md bg-surface px-4 py-14 text-center">
-          <p className="text-title font-semibold">No books found</p>
+          <p className="text-title font-semibold">{t('No books found')}</p>
           <p className="mt-1 text-subhead text-muted">
-            {search ? 'Try a different title or author' : 'Nobody has added a book yet'}
+            {search ? t('Try a different title or author') : t('Nobody has added a book yet')}
           </p>
         </div>
       )}
 
       {data && data.items.length > 0 && (
         <p className="mb-4 text-footnote text-muted tabular-nums">
-          {data.total} {data.total === 1 ? 'book' : 'books'}
-          {search && ` for "${search}"`}
+          {countBooks(data.total)}
+          {search && ` ${t('for "{search}"', { search })}`}
         </p>
       )}
 

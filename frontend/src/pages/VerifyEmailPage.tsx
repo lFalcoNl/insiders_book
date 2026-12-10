@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -62,9 +63,9 @@ export const VerifyEmailPage = () => {
 
   return (
     <AuthCard
-      title="Check your email"
-      subtitle={`We sent a 6 digit code to ${email}`}
-      footer={<TextLink to="/login">Back to log in</TextLink>}
+      title={t('Check your email')}
+      subtitle={t('We sent a 6 digit code to {email}', { email })}
+      footer={<TextLink to="/login">{t('Back to log in')}</TextLink>}
     >
       <div ref={scope}>
         <CodeInput
@@ -86,7 +87,9 @@ export const VerifyEmailPage = () => {
       <FieldMessage
         tone="hint"
         message={
-          resend.isSuccess && secondsLeft > RESEND_SECONDS - 5 ? 'A new code is on its way' : null
+          resend.isSuccess && secondsLeft > RESEND_SECONDS - 5
+            ? t('A new code is on its way')
+            : null
         }
       />
       <Button
@@ -98,7 +101,9 @@ export const VerifyEmailPage = () => {
         fullWidth
         className="mt-6"
       >
-        {secondsLeft > 0 ? `Send a new code in ${secondsLeft} s` : 'Send a new code'}
+        {secondsLeft > 0
+          ? t('Send a new code in {seconds} s', { seconds: secondsLeft })
+          : t('Send a new code')}
       </Button>
     </AuthCard>
   )

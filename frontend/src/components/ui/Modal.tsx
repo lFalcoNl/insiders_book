@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { CloseIcon } from './Icons'
 import { IconButton } from './IconButton'
@@ -26,7 +27,7 @@ export const Modal = ({ title, onClose, children }: ModalProps) => {
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 className="text-title font-bold tracking-tight">{title}</h2>
           <IconButton
-            label="Close"
+            label={t('Close')}
             variant="secondary"
             onClick={onClose}
             className="-mt-2 -mr-2"

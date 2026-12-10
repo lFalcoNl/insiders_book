@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertIcon } from './Icons'
 
@@ -24,7 +25,7 @@ export const FieldMessage = ({ id, message, tone = 'error' }: FieldMessageProps)
           }`}
         >
           {tone === 'error' && <AlertIcon className="size-3.5 shrink-0" />}
-          {message}
+          {t(message)}
         </motion.p>
       )}
     </AnimatePresence>

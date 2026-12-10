@@ -1,3 +1,5 @@
+import { countBooks } from '../i18n'
+import { t } from '../i18n'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getUsers } from '../api/users'
@@ -32,16 +34,16 @@ export const AdminPage = () => {
     <section>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">Users</h1>
-          <p className="text-subhead text-muted">Manage accounts and their roles</p>
+          <h1 className="text-large-title leading-[41px] font-bold tracking-tight">{t('Users')}</h1>
+          <p className="text-subhead text-muted">{t('Manage accounts and their roles')}</p>
         </div>
-        <Button onClick={() => setDialog({ type: 'add' })}>Add user</Button>
+        <Button onClick={() => setDialog({ type: 'add' })}>{t('Add user')}</Button>
       </div>
 
       {isPending && <UserListSkeleton />}
       {isError && (
         <ErrorState
-          title="Could not load users"
+          title={t('Could not load users')}
           error={error}
           onRetry={() => refetch()}
           isRetrying={isRefetching}
@@ -65,7 +67,7 @@ export const AdminPage = () => {
                   <p className="truncate text-body font-semibold">
                     {user.name}
                     {isSelf && (
-                      <span className="ml-2 text-footnote font-normal text-muted">You</span>
+                      <span className="ml-2 text-footnote font-normal text-muted">{t('You')}</span>
                     )}
                   </p>
                   <p className="truncate text-subhead text-muted">{user.email}</p>
@@ -76,10 +78,10 @@ export const AdminPage = () => {
                       user.role === 'ADMIN' ? 'bg-accent/15 text-accent' : 'bg-fill text-muted'
                     }`}
                   >
-                    {user.role === 'ADMIN' ? 'Admin' : 'User'}
+                    {user.role === 'ADMIN' ? t('Admin') : t('User')}
                   </span>
                   <span className="text-subhead whitespace-nowrap text-muted">
-                    {user.booksCount} {user.booksCount === 1 ? 'book' : 'books'}
+                    {countBooks(user.booksCount)}
                   </span>
                   <div className="flex gap-2">
                     <Button
@@ -87,16 +89,16 @@ export const AdminPage = () => {
                       size="sm"
                       onClick={() => setDialog({ type: 'edit', user })}
                     >
-                      Edit
+                      {t('Edit')}
                     </Button>
                     <Button
                       variant="danger-soft"
                       size="sm"
                       disabled={isSelf}
-                      title={isSelf ? 'You cannot delete your own account' : undefined}
+                      title={isSelf ? t('You cannot delete your own account') : undefined}
                       onClick={() => setDialog({ type: 'delete', user })}
                     >
-                      Delete
+                      {t('Delete')}
                     </Button>
                   </div>
                 </div>

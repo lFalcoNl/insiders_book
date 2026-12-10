@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -33,13 +34,13 @@ export const ForgotPasswordPage = () => {
 
   return (
     <AuthCard
-      title="Forgot password"
-      subtitle="We will email you a link to choose a new one"
-      footer={<TextLink to="/login">Back to log in</TextLink>}
+      title={t('Forgot password')}
+      subtitle={t('We will email you a link to choose a new one')}
+      footer={<TextLink to="/login">{t('Back to log in')}</TextLink>}
     >
       {mutation.isSuccess ? (
         <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
-          If an account with this email exists, a reset link is on its way. Check your inbox.
+          {t('If an account with this email exists, a reset link is on its way. Check your inbox.')}
         </p>
       ) : (
         <form
@@ -50,9 +51,9 @@ export const ForgotPasswordPage = () => {
         >
           {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
           <Input
-            label="Email"
+            label={t('Email')}
             type="email"
-            placeholder="name@example.com"
+            placeholder={t('name@example.com')}
             autoCapitalize="none"
             spellCheck={false}
             autoComplete="email"
@@ -60,7 +61,7 @@ export const ForgotPasswordPage = () => {
             {...register('email')}
           />
           <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
-            Send reset link
+            {t('Send reset link')}
           </Button>
         </form>
       )}

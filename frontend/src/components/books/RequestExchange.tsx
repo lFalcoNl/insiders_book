@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useMutation } from '@tanstack/react-query'
 import { requestExchange } from '../../api/books'
 import { getErrorMessage } from '../../api/errors'
@@ -21,21 +22,23 @@ export const RequestExchange = ({ book }: RequestExchangeProps) => {
     return (
       <p className="text-subhead text-muted">
         <TextLink to="/login" state={{ from: `/books/${book.id}` }}>
-          Log in
+          {t('Log in')}
         </TextLink>{' '}
-        to request an exchange
+        {t('to request an exchange')}
       </p>
     )
   }
 
   if (user.id === book.ownerId) {
-    return <p className="text-subhead text-muted">This is your book</p>
+    return <p className="text-subhead text-muted">{t('This is your book')}</p>
   }
 
   if (mutation.isSuccess) {
     return (
       <p role="status" className="rounded-md bg-success/15 px-4 py-3 text-subhead text-label">
-        Request sent. {book.owner.name} received your contacts and your list of books.
+        {t('Request sent. {name} received your contacts and your list of books.', {
+          name: book.owner.name,
+        })}
       </p>
     )
   }
@@ -44,7 +47,7 @@ export const RequestExchange = ({ book }: RequestExchangeProps) => {
     <div className="space-y-3">
       {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
       <Button loading={mutation.isPending} onClick={() => mutation.mutate()}>
-        Request exchange
+        {t('Request exchange')}
       </Button>
     </div>
   )

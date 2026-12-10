@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -53,11 +54,11 @@ export const LoginPage = () => {
 
   return (
     <AuthCard
-      title="Welcome back"
-      subtitle="Log in to manage your books and exchanges"
+      title={t('Welcome back')}
+      subtitle={t('Log in to manage your books and exchanges')}
       footer={
         <>
-          New here? <TextLink to="/register">Create an account</TextLink>
+          {t('New here?')} <TextLink to="/register">{t('Create an account')}</TextLink>
         </>
       }
     >
@@ -69,32 +70,32 @@ export const LoginPage = () => {
       >
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <Input
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="name@example.com"
+          placeholder={t('name@example.com')}
           error={errors.email?.message}
           valid={isFieldValid(form, 'email')}
           {...register('email')}
         />
         <Input
-          label="Password"
+          label={t('Password')}
           type="password"
           autoComplete="current-password"
-          placeholder="Your password"
+          placeholder={t('Your password')}
           error={errors.password?.message}
           {...register('password')}
         />
         <div className="text-right">
           <TextLink to="/forgot-password" className="text-subhead">
-            Forgot password?
+            {t('Forgot password?')}
           </TextLink>
         </div>
         <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
-          Log in
+          {t('Log in')}
         </Button>
       </form>
     </AuthCard>

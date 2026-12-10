@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -51,11 +52,11 @@ export const RegisterPage = () => {
 
   return (
     <AuthCard
-      title="Create your account"
-      subtitle="Join and start swapping books with other readers"
+      title={t('Create your account')}
+      subtitle={t('Join and start swapping books with other readers')}
       footer={
         <>
-          Already have an account? <TextLink to="/login">Log in</TextLink>
+          {t('Already have an account?')} <TextLink to="/login">{t('Log in')}</TextLink>
         </>
       }
     >
@@ -69,31 +70,31 @@ export const RegisterPage = () => {
           <Alert message={getErrorMessage(mutation.error)} />
         )}
         <Input
-          label="Name"
+          label={t('Name')}
           autoComplete="name"
-          placeholder="Your name"
+          placeholder={t('Your name')}
           error={errors.name?.message}
           valid={isFieldValid(form, 'name')}
           {...register('name')}
         />
         <Input
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="name@example.com"
+          placeholder={t('name@example.com')}
           error={errors.email?.message}
           valid={isFieldValid(form, 'email')}
           {...register('email')}
         />
         <div>
           <Input
-            label="Password"
+            label={t('Password')}
             type="password"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t('At least 8 characters')}
             error={errors.password?.message}
             valid={isFieldValid(form, 'password')}
             hideErrorText
@@ -107,7 +108,7 @@ export const RegisterPage = () => {
           <PasswordRules value={password} visible={isPasswordFocused || password.length > 0} />
         </div>
         <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-4">
-          Create account
+          {t('Create account')}
         </Button>
       </form>
     </AuthCard>

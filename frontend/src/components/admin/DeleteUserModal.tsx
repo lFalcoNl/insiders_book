@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { getErrorMessage } from '../../api/errors'
 import { deleteUser } from '../../api/users'
@@ -25,19 +26,18 @@ export const DeleteUserModal = ({ user, onClose }: DeleteUserModalProps) => {
   })
 
   return (
-    <Modal title="Delete this user?" onClose={onClose}>
+    <Modal title={t('Delete this user?')} onClose={onClose}>
       <div className="space-y-4">
         {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
         <p className="text-subhead text-muted">
-          <span className="font-semibold text-label">{user.name}</span> and all of their books will
-          be removed permanently.
+          {t('{name} and all of their books will be removed permanently.', { name: user.name })}
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="danger" loading={mutation.isPending} onClick={() => mutation.mutate()}>
-            Delete
+            {t('Delete')}
           </Button>
         </div>
       </div>
