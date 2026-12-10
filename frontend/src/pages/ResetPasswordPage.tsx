@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { resetPassword } from '../api/auth'
@@ -9,12 +10,16 @@ import { AuthCard } from '../components/layout/AuthCard'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { PasswordRules } from '../components/ui/PasswordRules'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useShake } from '../hooks/useShake'
+import { isFieldValid } from '../lib/form'
+import { newPasswordSchema } from '../lib/validation'
 
 const resetSchema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters').max(72),
-    confirmPassword: z.string(),
+    password: newPasswordSchema,
+    confirmPassword: z.string().min(1, 'Repeat the password'),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
@@ -28,11 +33,16 @@ export const ResetPasswordPage = () => {
   const navigate = useNavigate()
   const token = useSearchParams()[0].get('token') ?? ''
 
+  const [scope, shake] = useShake<HTMLFormElement>()
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false)
+  const form = useForm<ResetForm>({ mode: 'onTouched', resolver: zodResolver(resetSchema) })
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResetForm>({ mode: 'onTouched', resolver: zodResolver(resetSchema) })
+  } = form
+  const password = useWatch({ control: form.control, name: 'password' }) ?? ''
+  const passwordField = register('password')
 
   const mutation = useMutation({
     mutationFn: ({ password }: ResetForm) => resetPassword({ token, password }),
@@ -49,24 +59,36 @@ export const ResetPasswordPage = () => {
         <Alert message="This reset link is incomplete. Request a new one from the forgot password page." />
       ) : (
         <form
-          onSubmit={handleSubmit((values) => mutation.mutate(values))}
+          ref={scope}
+          onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
           className="space-y-3"
           noValidate
         >
           {mutation.isError && <Alert message={getErrorMessage(mutation.error)} />}
-          <Input
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            hint="Use at least 8 characters"
-            error={errors.password?.message}
-            {...register('password')}
-          />
+          <div>
+            <Input
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              error={errors.password?.message}
+              valid={isFieldValid(form, 'password')}
+              hideErrorText
+              {...passwordField}
+              onFocus={() => setIsPasswordFocused(true)}
+              onBlur={(event) => {
+                setIsPasswordFocused(false)
+                passwordField.onBlur(event)
+              }}
+            />
+            <PasswordRules value={password} visible={isPasswordFocused || password.length > 0} />
+          </div>
           <Input
             label="Repeat password"
             type="password"
             autoComplete="new-password"
             error={errors.confirmPassword?.message}
+            valid={isFieldValid(form, 'confirmPassword')}
             {...register('confirmPassword')}
           />
           <Button type="submit" loading={mutation.isPending} className="mt-4 w-full">

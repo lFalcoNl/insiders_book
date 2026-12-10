@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
+import { useShake } from '../hooks/useShake'
+import { emailSchema } from '../lib/validation'
 import { requestPasswordReset } from '../api/auth'
 import { getErrorMessage } from '../api/errors'
 import { AuthCard } from '../components/layout/AuthCard'
@@ -11,13 +13,14 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { usePageTitle } from '../hooks/usePageTitle'
 
-const forgotSchema = z.object({ email: z.email('Enter a valid email') })
+const forgotSchema = z.object({ email: emailSchema })
 
 type ForgotForm = z.infer<typeof forgotSchema>
 
 export const ForgotPasswordPage = () => {
   usePageTitle('Forgot password')
 
+  const [scope, shake] = useShake<HTMLFormElement>()
   const {
     register,
     handleSubmit,
@@ -40,7 +43,8 @@ export const ForgotPasswordPage = () => {
         </p>
       ) : (
         <form
-          onSubmit={handleSubmit((values) => mutation.mutate(values))}
+          ref={scope}
+          onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
           className="space-y-3"
           noValidate
         >
@@ -48,6 +52,9 @@ export const ForgotPasswordPage = () => {
           <Input
             label="Email"
             type="email"
+            placeholder="name@example.com"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="email"
             error={errors.email?.message}
             {...register('email')}

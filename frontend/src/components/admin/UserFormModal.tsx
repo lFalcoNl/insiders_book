@@ -2,6 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useShake } from '../../hooks/useShake'
+import { isFieldValid } from '../../lib/form'
+import { emailSchema, newPasswordSchema } from '../../lib/validation'
 import { getErrorMessage, isConflictError } from '../../api/errors'
 import { createUser, updateUser } from '../../api/users'
 import type { AdminUser } from '../../types'
@@ -13,19 +16,14 @@ import { Select } from '../ui/Select'
 
 const baseSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
-  email: z.email('Enter a valid email'),
+  email: emailSchema,
   role: z.enum(['USER', 'ADMIN']),
 })
 
-const createSchema = baseSchema.extend({
-  password: z.string().min(8, 'Password must be at least 8 characters').max(72),
-})
+const createSchema = baseSchema.extend({ password: newPasswordSchema })
 
 const editSchema = baseSchema.extend({
-  password: z.union([
-    z.literal(''),
-    z.string().min(8, 'Password must be at least 8 characters').max(72),
-  ]),
+  password: z.union([z.literal(''), newPasswordSchema]),
 })
 
 type UserForm = z.infer<typeof createSchema>
@@ -40,12 +38,8 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
   const queryClient = useQueryClient()
   const isEditing = Boolean(user)
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm<UserForm>({
+  const [scope, shake] = useShake<HTMLFormElement>()
+  const form = useForm<UserForm>({
     mode: 'onTouched',
     resolver: zodResolver(isEditing ? editSchema : createSchema),
     defaultValues: {
@@ -55,6 +49,12 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
       password: '',
     },
   })
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = form
 
   const mutation = useMutation({
     onError: (error) => {
@@ -73,21 +73,36 @@ export const UserFormModal = ({ user, isSelf = false, onClose }: UserFormModalPr
   return (
     <Modal title={isEditing ? 'Edit user' : 'Add user'} onClose={onClose}>
       <form
-        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        ref={scope}
+        onSubmit={handleSubmit((values) => mutation.mutate(values), shake)}
         className="space-y-3"
         noValidate
       >
         {mutation.isError && !isConflictError(mutation.error) && (
           <Alert message={getErrorMessage(mutation.error)} />
         )}
-        <Input label="Name" error={errors.name?.message} {...register('name')} />
-        <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
+        <Input
+          label="Name"
+          error={errors.name?.message}
+          valid={isFieldValid(form, 'name')}
+          {...register('name')}
+        />
+        <Input
+          label="Email"
+          type="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          error={errors.email?.message}
+          valid={isFieldValid(form, 'email')}
+          {...register('email')}
+        />
         <Input
           label={isEditing ? 'New password' : 'Password'}
           type="password"
           autoComplete="new-password"
           placeholder={isEditing ? 'Leave blank to keep the current one' : undefined}
           error={errors.password?.message}
+          valid={isFieldValid(form, 'password')}
           {...register('password')}
         />
         <Select label="Role" disabled={isSelf} {...register('role')}>

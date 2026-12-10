@@ -16,8 +16,11 @@ const TITLE_DELAY = 300
 const TITLE_SPEED = 45
 const SUBTITLE_SPEED = 25
 
-const modeForField = (name: string): FalconMode =>
-  name === 'email' ? 'email' : name === 'password' ? 'password' : 'idle'
+const modeForElement = (element: Element | null): FalconMode => {
+  if (!(element instanceof HTMLInputElement)) return 'idle'
+  if (element.type === 'password') return 'password'
+  return element.name === 'email' ? 'email' : 'idle'
+}
 
 export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) => {
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -36,7 +39,10 @@ export const AuthCard = ({ title, subtitle, footer, children }: AuthCardProps) =
       </div>
       <div
         className="flex w-full max-w-100 flex-col"
-        onFocusCapture={(event) => setMode(modeForField((event.target as HTMLInputElement).name))}
+        onFocusCapture={(event) => setMode(modeForElement(event.target))}
+        onClickCapture={() =>
+          requestAnimationFrame(() => setMode(modeForElement(document.activeElement)))
+        }
         onBlurCapture={() => setMode('idle')}
         onInputCapture={handleInput}
       >
