@@ -5,7 +5,7 @@ import { AddBookModal } from '../components/books/AddBookModal'
 import { BookCard } from '../components/books/BookCard'
 import { BookGridSkeleton } from '../components/books/BookCardSkeleton'
 import { DeleteBookModal } from '../components/books/DeleteBookModal'
-import Falcon from '../components/mascot/Falcon'
+import Owl from '../components/mascot/Owl'
 import { Button } from '../components/ui/Button'
 import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -41,7 +41,7 @@ export const MyBooksPage = () => {
           data-glass-content
           className="flex flex-col items-center rounded-group bg-surface px-4 py-12 text-center"
         >
-          <Falcon mode="idle" progress={0} />
+          <Owl mode="idle" progress={0} />
           <p className="mt-2 text-xl font-semibold">You have no books yet</p>
           <p className="mt-1 mb-6 text-[15px] text-muted">
             Add your first book so others can request an exchange

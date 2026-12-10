@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
 
-type FalconProps = {
-  mode: 'idle' | 'email' | 'password'
+type OwlProps = {
+  mode: 'idle' | 'email' | 'password' | 'caught'
   progress: number
+  peekTick?: number
   lookAt?: RefObject<HTMLElement | null>
 }
 
@@ -30,6 +31,8 @@ const POSE_KEYS: PoseKey[] = ['arm', 'hand', 'fan']
 const REST: Pose = { arm: 0, hand: 0, fan: 0 }
 const FOLDED: Pose = { arm: -50, hand: -75, fan: -1.2 }
 const HIDE: Pose = { arm: 50, hand: 30, fan: 0.2 }
+const CAUGHT: Pose = { arm: 64, hand: 46, fan: 0.8 }
+const PEEK_MS = 1300
 const UPSTROKE: Pose = { arm: 16, hand: 24, fan: -0.7 }
 const DOWNSTROKE: Pose = { arm: -26, hand: -16, fan: 1 }
 const FLUTTER: Pose[] = [
@@ -49,6 +52,8 @@ const SPRINGS: Record<PoseKey, { stiffness: number; damping: number }> = {
 const MAX_LOOK = 6
 const TEXT_LOOK = 4.5
 const GLANCE_MS = 2200
+
+const isCovered = (mode: OwlProps['mode']) => mode === 'password' || mode === 'caught'
 
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t
 
@@ -135,21 +140,21 @@ function Layer({
       } as CSSProperties
 
       return (
-        <g key={`${feather.angle}-${feather.x}`} className="falcon__feather" style={style}>
-          <g className="falcon__fan">
+        <g key={`${feather.angle}-${feather.x}`} className="owl__feather" style={style}>
+          <g className="owl__fan">
             <g
               transform={`translate(${feather.x} ${feather.y}) rotate(${feather.angle}) scale(${feather.sx} ${feather.sy})`}
             >
               <use
-                href={`#falcon-${kind}`}
+                href={`#owl-${kind}`}
                 fill={isShadow ? shadow : fill}
                 stroke={isShadow ? 'none' : '#34495F'}
                 strokeWidth={isShadow ? 0 : 1.4}
                 strokeLinejoin="round"
               />
-              {!isShadow && tip && <use href={`#falcon-${kind}-tip`} fill={tip} />}
-              {!isShadow && <use href={`#falcon-${kind}-rachis`} stroke={rachis} />}
-              {!isShadow && stripe && <use href="#falcon-stripe" fill={stripe} />}
+              {!isShadow && tip && <use href={`#owl-${kind}-tip`} fill={tip} />}
+              {!isShadow && <use href={`#owl-${kind}-rachis`} stroke={rachis} />}
+              {!isShadow && stripe && <use href="#owl-stripe" fill={stripe} />}
             </g>
           </g>
         </g>
@@ -174,10 +179,10 @@ const SHOULDER_SCALLOPS = [
   [178, 228],
 ]
 
-function Wing({ phase }: { phase: number }) {
+function Wing({ phase, peeks = false }: { phase: number; peeks?: boolean }) {
   return (
-    <g className="falcon__arm">
-      <g className="falcon__idle" style={{ '--sway-delay': `${-phase}s` } as CSSProperties}>
+    <g className={peeks ? 'owl__arm owl__arm--peek' : 'owl__arm'}>
+      <g className="owl__idle" style={{ '--sway-delay': `${-phase}s` } as CSSProperties}>
         <Layer
           feathers={SECONDARIES}
           kind="blunt"
@@ -190,7 +195,7 @@ function Wing({ phase }: { phase: number }) {
           phase={phase}
         />
 
-        <g className="falcon__hand">
+        <g className="owl__hand">
           <Layer
             feathers={PRIMARIES}
             kind="long"
@@ -245,7 +250,7 @@ function Wing({ phase }: { phase: number }) {
         <ellipse cx="172" cy="213" rx="28" ry="24" fill="#4F6B8A" transform="rotate(-20 172 213)" />
         <g fill="#6F88A4" opacity="0.7">
           {SHOULDER_SCALLOPS.map(([x, y]) => (
-            <use key={`${x}-${y}`} href="#falcon-scallop" x={x} y={y} />
+            <use key={`${x}-${y}`} href="#owl-scallop" x={x} y={y} />
           ))}
         </g>
       </g>
@@ -253,47 +258,62 @@ function Wing({ phase }: { phase: number }) {
   )
 }
 
+const TOE_ANGLES = [-32, 0, 32]
+
 function Foot({ x }: { x: number }) {
   return (
-    <g transform={`translate(${x} 318)`}>
-      {[-11, 0, 11].map((dx) => (
-        <g key={dx} transform={`translate(${dx} 0) rotate(${dx * 0.9})`}>
-          <rect x="-5" y="2" width="10" height="20" rx="5" fill="#E6A800" />
-          <rect x="-5" y="0" width="10" height="19" rx="5" fill="#FFC21A" />
-          <path d="M-3 7H3M-3 12H3" stroke="#E6A800" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M-3.5 18Q0 28 4.5 21Q2 22 -3.5 18Z" fill="#1E2228" />
+    <g transform={`translate(${x} 328)`}>
+      <rect x="-5.5" y="-8" width="11" height="14" rx="5.5" fill="#E6A800" />
+      {TOE_ANGLES.map((angle) => (
+        <g key={angle} transform={`rotate(${angle})`}>
+          <path d="M-4.6 0C-4.6 -3 4.6 -3 4.6 0V10C4.6 14 -4.6 14 -4.6 10Z" fill="#FFC21A" />
+          <path d="M-3.4 11.5C-3 17 1 20.5 5 18.6C2 18 1.6 15.4 2.4 11.5Z" fill="#1E2228" />
         </g>
       ))}
     </g>
   )
 }
 
-function Eye({ cx }: { cx: number }) {
+function BookStack() {
   return (
     <g>
-      <circle cx={cx} cy="118" r="27" fill="#14181D" />
-      <g className="falcon__eye">
-        <circle cx={cx} cy="118" r="24" fill="#FFC21A" />
-        <circle
-          cx={cx}
-          cy="118"
-          r="20"
-          fill="none"
-          stroke="#E6A800"
-          strokeWidth="1.5"
-          opacity="0.6"
-        />
-        <g className="falcon__iris">
-          <circle cx={cx} cy="118" r="15.5" fill="#1E2228" />
-          <circle cx={cx - 5.5} cy="112.5" r="5.2" fill="#fff" />
-          <circle cx={cx + 5.5} cy="123" r="2.6" fill="#fff" />
+      <rect x="150" y="356" width="180" height="24" rx="5" fill="#1E2228" />
+      <rect x="162" y="356" width="5" height="24" fill="#FFC21A" />
+      <rect x="313" y="356" width="5" height="24" fill="#FFC21A" />
+      <rect x="196" y="363" width="88" height="10" rx="3" fill="#FFF4E0" />
+      <rect x="166" y="334" width="148" height="22" rx="5" fill="#4F6B8A" />
+      <rect x="178" y="334" width="5" height="22" fill="#FFC21A" />
+      <rect x="297" y="334" width="5" height="22" fill="#FFC21A" />
+      <rect x="206" y="342" width="68" height="6" rx="3" fill="#8FA6BF" />
+    </g>
+  )
+}
+
+function Eye({ cx }: { cx: number }) {
+  const clipId = `owl-eye-${cx}`
+
+  return (
+    <g>
+      <clipPath id={clipId}>
+        <circle cx={cx} cy="120" r="23" />
+      </clipPath>
+      <g className="owl__eye">
+        <circle cx={cx} cy="120" r="26" fill="#1E2228" />
+        <circle cx={cx} cy="120" r="23" fill="#FFC21A" />
+        <g clipPath={`url(#${clipId})`}>
+          <g className="owl__iris">
+            <circle cx={cx} cy="120" r="14" fill="#120D09" />
+            <circle cx={cx - 5} cy="114" r="5.4" fill="#fff" />
+            <circle cx={cx + 5} cy="125.5" r="2.6" fill="#fff" />
+          </g>
         </g>
+        <path d={`M${cx - 30} 130Q${cx} 142 ${cx + 30} 130V152H${cx - 30}Z`} fill="#FFF4E0" />
       </g>
       <path
-        className="falcon__lid"
-        d={`M${cx - 18} 116Q${cx} 132 ${cx + 18} 116`}
+        className="owl__lid"
+        d={`M${cx - 18} 118Q${cx} 134 ${cx + 18} 118`}
         fill="none"
-        stroke="#FFC21A"
+        stroke="#3E5570"
         strokeWidth="4.5"
         strokeLinecap="round"
       />
@@ -301,7 +321,7 @@ function Eye({ cx }: { cx: number }) {
   )
 }
 
-function Falcon({ mode, progress, lookAt }: FalconProps) {
+function Owl({ mode, progress, peekTick = 0, lookAt }: OwlProps) {
   const reduceMotion = useReducedMotion()
   const svgRef = useRef<SVGSVGElement>(null)
   const poseRef = useRef<Pose>({ ...FOLDED })
@@ -310,6 +330,7 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
   const isFirstRef = useRef(true)
   const isBusyRef = useRef(false)
   const shutRef = useRef(0)
+  const peekRef = useRef(0)
 
   const setVar = useCallback((name: string, value: number) => {
     svgRef.current?.style.setProperty(`--${name}`, String(value))
@@ -355,40 +376,84 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
     [reduceMotion, setVar, stopWings],
   )
 
+  const tween = useCallback(
+    (ref: RefObject<number>, name: string, target: number, duration: number, delay = 0) =>
+      animate(ref.current, target, {
+        duration: reduceMotion ? 0 : duration,
+        delay: reduceMotion ? 0 : delay,
+        ease: [0.22, 1, 0.36, 1],
+        onUpdate: (value) => {
+          ref.current = value
+          setVar(name, value)
+        },
+      }),
+    [reduceMotion, setVar],
+  )
+
   useEffect(() => {
     modeRef.current = mode
     isBusyRef.current = false
 
-    const isPassword = mode === 'password'
+    const covered = isCovered(mode)
     const delay = isFirstRef.current ? 250 : 0
 
     let shutting: ReturnType<typeof animate> | undefined
+    let peeking: ReturnType<typeof animate> | undefined
+    let startled: ReturnType<typeof animate> | undefined
 
     const timer = window.setTimeout(() => {
       isFirstRef.current = false
-      moveTo(isPassword ? HIDE : REST)
-      shutting = animate(shutRef.current, isPassword ? 1 : 0, {
-        duration: reduceMotion ? 0 : isPassword ? 0.28 : 0.4,
-        delay: isPassword && !reduceMotion ? 0.12 : 0,
-        ease: [0.22, 1, 0.36, 1],
-        onUpdate: (value) => {
-          shutRef.current = value
-          setVar('shut', value)
-        },
-      })
+      moveTo(mode === 'caught' ? CAUGHT : mode === 'password' ? HIDE : REST)
+      peeking = tween(peekRef, 'peek', 0, 0.25)
+      shutting = tween(shutRef, 'shut', covered ? 1 : 0, covered ? 0.28 : 0.4, covered ? 0.12 : 0)
+      setVar('caught', mode === 'caught' ? 1 : 0)
+
+      if (mode === 'caught' && !reduceMotion && svgRef.current) {
+        startled = animate(
+          svgRef.current,
+          { x: [0, -7, 6, -5, 4, -2, 0], y: [0, -6, 0, -3, 0, 0, 0] },
+          { duration: 0.55, ease: 'easeOut' },
+        )
+      }
     }, delay)
 
     return () => {
       window.clearTimeout(timer)
       shutting?.stop()
+      peeking?.stop()
+      startled?.stop()
     }
-  }, [mode, moveTo, reduceMotion, setVar])
+  }, [mode, moveTo, reduceMotion, setVar, tween])
+
+  useEffect(() => {
+    if (peekTick === 0 || modeRef.current !== 'password' || reduceMotion) {
+      return
+    }
+
+    const lift = tween(peekRef, 'peek', 1, 0.22)
+    const open = tween(shutRef, 'shut', 0.05, 0.22)
+    setVar('look-x', 4)
+    setVar('look-y', 8)
+
+    const timer = window.setTimeout(() => {
+      tween(peekRef, 'peek', 0, 0.35)
+      tween(shutRef, 'shut', isCovered(modeRef.current) ? 1 : 0, 0.3)
+      setVar('look-x', 0)
+      setVar('look-y', 3)
+    }, PEEK_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      lift.stop()
+      open.stop()
+    }
+  }, [peekTick, reduceMotion, setVar, tween])
 
   useEffect(() => stopWings, [stopWings])
 
   const playPoses = useCallback(
     async (poses: Pose[]) => {
-      if (reduceMotion || isBusyRef.current || modeRef.current === 'password') {
+      if (reduceMotion || isBusyRef.current || isCovered(modeRef.current)) {
         return
       }
 
@@ -482,6 +547,10 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
       setVar('look-y', y)
     }
 
+    if (isCovered(mode)) {
+      return
+    }
+
     if (mode === 'email') {
       look(-MAX_LOOK + 2 * MAX_LOOK * Math.min(progress / 28, 1), 3.5)
       return
@@ -544,51 +613,51 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
   return (
     <svg
       ref={svgRef}
-      className={mode === 'password' ? 'falcon falcon--hiding' : 'falcon'}
-      viewBox="0 0 480 360"
+      className={isCovered(mode) ? 'owl owl--hiding' : 'owl'}
+      viewBox="0 0 480 384"
       aria-hidden="true"
       onPointerEnter={() => playPoses(FLAP)}
       onPointerDown={() => playPoses(FLAP)}
     >
       <defs>
-        <path id="falcon-long" d="M0 0C-12 -10 -15 -70 -3 -112Q2 -128 6 -108C15 -68 11 -12 0 0Z" />
+        <path id="owl-long" d="M0 0C-12 -10 -15 -70 -3 -112Q2 -128 6 -108C15 -68 11 -12 0 0Z" />
         <path
-          id="falcon-long-tip"
+          id="owl-long-tip"
           d="M-9.6 -88C-8 -100 -6 -108 -3 -112Q2 -128 6 -108C7.6 -101 8.6 -94 9 -88Q0 -84 -9.6 -88Z"
         />
         <path
-          id="falcon-blunt-tip"
+          id="owl-blunt-tip"
           d="M-17.4 -80C-16 -90 -15 -93 -13 -96C-8 -118 8 -118 13 -96C15 -93 16 -90 17.4 -80Q0 -74 -17.4 -80Z"
         />
         <path
-          id="falcon-long-rachis"
+          id="owl-long-rachis"
           d="M0 -4Q2 -50 2 -98"
           fill="none"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
         <path
-          id="falcon-blunt"
+          id="owl-blunt"
           d="M0 0C-17 -8 -20 -60 -13 -96C-8 -118 8 -118 13 -96C20 -60 17 -8 0 0Z"
         />
         <path
-          id="falcon-blunt-rachis"
+          id="owl-blunt-rachis"
           d="M0 -4L0 -96"
           fill="none"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
-        <path id="falcon-short" d="M0 0C-16 -6 -18 -34 -8 -52Q0 -64 8 -52C18 -34 16 -6 0 0Z" />
+        <path id="owl-short" d="M0 0C-16 -6 -18 -34 -8 -52Q0 -64 8 -52C18 -34 16 -6 0 0Z" />
         <path
-          id="falcon-short-rachis"
+          id="owl-short-rachis"
           d="M0 -4L0 -46"
           fill="none"
           strokeWidth="1.6"
           strokeLinecap="round"
         />
-        <path id="falcon-stripe" d="M0 -34C-5 -38 -6 -70 -1 -88Q0 -92 1 -88C6 -70 5 -38 0 -34Z" />
+        <path id="owl-stripe" d="M0 -34C-5 -38 -6 -70 -1 -88Q0 -92 1 -88C6 -70 5 -38 0 -34Z" />
         <path
-          id="falcon-chevron"
+          id="owl-chevron"
           d="M-8 -4L0 4L8 -4"
           fill="none"
           stroke="#C9B79A"
@@ -596,83 +665,67 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path id="falcon-scallop" d="M-9 0Q0 11 9 0Q0 4 -9 0Z" />
-        <clipPath id="falcon-head">
-          <ellipse cx="240" cy="122" rx="80" ry="78" />
+        <path id="owl-scallop" d="M-9 0Q0 11 9 0Q0 4 -9 0Z" />
+        <clipPath id="owl-head">
+          <path d="M240 62C266 62 288 66 304 74L324 42C328 37 335 39 333 45L329 98C333 109 335 119 335 128C335 170 300 202 240 204C180 202 145 170 145 128C145 119 147 109 151 98L147 45C145 39 152 37 156 42L176 74C192 66 214 62 240 62Z" />
         </clipPath>
       </defs>
 
-      <g className="falcon__all">
-        <g className="falcon__body">
-          <g className="falcon__lift">
+      <BookStack />
+      <g className="owl__all">
+        <g className="owl__body">
+          <g className="owl__lift">
             <ellipse cx="240" cy="262" rx="80" ry="80" fill="#4F6B8A" />
             <ellipse cx="240" cy="268" rx="56" ry="66" fill="#FFF4E0" />
             {CHEVRON_ROWS.map((row) =>
-              row.xs.map((x) => (
-                <use key={`${row.y}-${x}`} href="#falcon-chevron" x={x} y={row.y} />
-              )),
+              row.xs.map((x) => <use key={`${row.y}-${x}`} href="#owl-chevron" x={x} y={row.y} />),
             )}
-            <ellipse cx="240" cy="204" rx="66" ry="20" fill="#3E5570" />
+            <ellipse cx="240" cy="204" rx="44" ry="26" fill="#FFF4E0" />
 
-            <ellipse cx="240" cy="122" rx="80" ry="78" fill="#1E2228" />
-            <g clipPath="url(#falcon-head)" fill="#2C3440">
+            <path
+              d="M240 62C266 62 288 66 304 74L324 42C328 37 335 39 333 45L329 98C333 109 335 119 335 128C335 170 300 202 240 204C180 202 145 170 145 128C145 119 147 109 151 98L147 45C145 39 152 37 156 42L176 74C192 66 214 62 240 62Z"
+              fill="#4F6B8A"
+            />
+            <g clipPath="url(#owl-head)" fill="#45607D">
               {HOOD_SCALLOPS.map((scallop) => (
                 <use
                   key={`${scallop.x}-${scallop.y}`}
-                  href="#falcon-scallop"
+                  href="#owl-scallop"
                   x={scallop.x}
                   y={scallop.y}
                 />
               ))}
             </g>
-            <path
-              clipPath="url(#falcon-head)"
-              d="M150 126C156 148 180 156 196 152C214 148 224 144 240 144C256 144 266 148 284 152C300 156 324 148 330 126L330 210L150 210Z"
-              fill="#fff"
-            />
-            <path d="M184 78Q214 46 262 58Q222 56 192 92Z" fill="#3E5570" />
-            <ellipse
-              cx="214"
-              cy="70"
-              rx="28"
-              ry="9"
-              fill="#fff"
-              opacity="0.08"
-              transform="rotate(-24 214 70)"
-            />
+            <path d="M151 45 156 42 176 74 160 90Z" fill="#3E5570" />
+            <path d="M329 45 324 42 304 74 320 90Z" fill="#3E5570" />
 
-            <g clipPath="url(#falcon-head)" fill="#1E2228">
-              <path d="M186 134C186 152 192 172 204 192C214 178 222 162 222 146L222 134Z" />
-              <path d="M294 134C294 152 288 172 276 192C266 178 258 162 258 146L258 134Z" />
-            </g>
+            <circle cx="202" cy="122" r="43" fill="#3E5570" />
+            <circle cx="278" cy="122" r="43" fill="#3E5570" />
+            <circle cx="202" cy="122" r="40" fill="#FFF4E0" />
+            <circle cx="278" cy="122" r="40" fill="#FFF4E0" />
+            <path d="M240 92C234 104 232 116 234 128H246C248 116 246 104 240 92Z" fill="#3E5570" />
 
             <Eye cx={202} />
             <Eye cx={278} />
 
+            <g className="owl__blush" fill="#F4A3A0">
+              <ellipse cx="188" cy="153" rx="10" ry="6" />
+              <ellipse cx="292" cy="153" rx="10" ry="6" />
+            </g>
+
             <path
-              d="M227 130C227 124 253 124 253 130L251 146C246 150 234 150 229 146Z"
+              d="M231 128C231 122 249 122 249 128C249 142 244 153 240 158C236 153 231 142 231 128Z"
               fill="#FFC21A"
             />
             <path
-              d="M229 146C234 150 246 150 251 146L250 142C245 145 235 145 230 142Z"
+              d="M240 158C244 153 249 142 249 128C249 124 246 123 244 123C245 136 243 148 240 158Z"
               fill="#E6A800"
-            />
-            <path
-              d="M229 144H251C252 154 247 162 240 168C233 162 228 154 229 144Z"
-              fill="#5E6B7D"
-            />
-            <path d="M238 146C237 152 238 158 240 162C242 158 243 152 242 146Z" fill="#8FA6BF" />
-            <circle cx="233.5" cy="135" r="2.2" fill="#B98500" />
-            <circle cx="246.5" cy="135" r="2.2" fill="#B98500" />
-            <path
-              d="M234 160C236 166 244 166 246 160C245 167 242 172 240 173C238 172 235 167 234 160Z"
-              fill="#3E5570"
             />
 
             <g transform="translate(480 0) scale(-1 1)">
               <Wing phase={1.3} />
             </g>
-            <Wing phase={0} />
+            <Wing phase={0} peeks />
           </g>
         </g>
         <Foot x={218} />
@@ -682,4 +735,4 @@ function Falcon({ mode, progress, lookAt }: FalconProps) {
   )
 }
 
-export default Falcon
+export default Owl
