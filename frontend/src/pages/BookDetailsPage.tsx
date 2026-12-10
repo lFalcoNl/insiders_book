@@ -1,12 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getBook } from '../api/books'
 import { getErrorMessage } from '../api/errors'
 import { BookCover } from '../components/books/BookCover'
+import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import { RequestExchange } from '../components/books/RequestExchange'
+import { Button } from '../components/ui/Button'
+import { useAuthStore } from '../store/auth'
 
 export const BookDetailsPage = () => {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN')
+  const [isDeleting, setIsDeleting] = useState(false)
   const {
     data: book,
     isPending,
@@ -52,8 +59,26 @@ export const BookDetailsPage = () => {
             <div className="mt-8">
               <RequestExchange book={book} />
             </div>
+            {isAdmin && (
+              <div className="mt-4">
+                <Button
+                  variant="secondary"
+                  className="text-danger"
+                  onClick={() => setIsDeleting(true)}
+                >
+                  Delete book
+                </Button>
+              </div>
+            )}
           </div>
         </div>
+      )}
+      {book && isDeleting && (
+        <DeleteBookModal
+          book={book}
+          onClose={() => setIsDeleting(false)}
+          onDeleted={() => navigate('/books', { replace: true })}
+        />
       )}
     </section>
   )

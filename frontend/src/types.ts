@@ -37,3 +37,5 @@ export type BooksPage = {
   pageSize: number
   totalPages: number
 }
+
+export type AdminUser = User & { booksCount: number }

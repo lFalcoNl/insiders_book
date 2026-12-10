@@ -27,7 +27,7 @@ export const createBook = async ({
 }
 
 export const deleteBook = async (id: string): Promise<void> => {
-  await apiClient.delete(`/me/books/${id}`)
+  await apiClient.delete(`/books/${id}`)
 }
 
 export type BooksQuery = {

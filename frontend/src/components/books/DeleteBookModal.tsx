@@ -9,15 +9,17 @@ import { Modal } from '../ui/Modal'
 type DeleteBookModalProps = {
   book: Book
   onClose: () => void
+  onDeleted?: () => void
 }
 
-export const DeleteBookModal = ({ book, onClose }: DeleteBookModalProps) => {
+export const DeleteBookModal = ({ book, onClose, onDeleted }: DeleteBookModalProps) => {
   const queryClient = useQueryClient()
 
   const mutation = useMutation({
     mutationFn: () => deleteBook(book.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['books'] })
+      onDeleted?.()
       onClose()
     },
   })
