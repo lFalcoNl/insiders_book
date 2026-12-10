@@ -8,6 +8,7 @@ import { DeleteBookModal } from '../components/books/DeleteBookModal'
 import { RequestExchange } from '../components/books/RequestExchange'
 import { Button } from '../components/ui/Button'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { formatDate } from '../lib/format'
 import { useAuthStore } from '../store/auth'
 import { TextLink } from '../components/ui/TextLink'
 
@@ -34,7 +35,18 @@ export const BookDetailsPage = () => {
         Back to books
       </TextLink>
 
-      {isPending && <p className="text-muted">Loading book...</p>}
+      {isPending && (
+        <div
+          aria-hidden
+          className="grid animate-pulse gap-8 rounded-md bg-surface p-6 sm:grid-cols-[260px_1fr]"
+        >
+          <div className="aspect-3/4 rounded-md bg-fill" />
+          <div className="space-y-3">
+            <div className="h-9 w-2/3 rounded-full bg-fill" />
+            <div className="h-5 w-1/3 rounded-full bg-fill" />
+          </div>
+        </div>
+      )}
       {isError && <p className="text-danger">{getErrorMessage(error)}</p>}
 
       {book && (
@@ -59,7 +71,7 @@ export const BookDetailsPage = () => {
               </div>
               <div>
                 <dt className="text-footnote text-muted">Added</dt>
-                <dd className="font-medium">{new Date(book.createdAt).toLocaleDateString()}</dd>
+                <dd className="font-medium">{formatDate(book.createdAt)}</dd>
               </div>
             </dl>
             <div className="mt-8">
